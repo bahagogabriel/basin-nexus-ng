@@ -57,9 +57,17 @@ async function testResourceCoverageAcross20(page){
   await page.locator('#catchmentList button[data-id="'+id+'"]').click();
   await page.waitForFunction(({id,before})=>window.__BN_MAP_DIAGNOSTICS__.selected===id&&window.__BN_MAP_DIAGNOSTICS__.frames>before,{id,before},{timeout:16000});
   for(const theme of ['crop','mineral','ecology','water','pressure']){
-   const frames=await page.evaluate(()=>window.__BN_MAP_DIAGNOSTICS__.frames);
-   await page.evaluate(theme=>document.querySelector('#themeSwitch [data-theme="'+theme+'"]').click(),theme);
-   await page.waitForFunction(frames=>window.__BN_MAP_DIAGNOSTICS__.frames>frames,frames,{timeout:16000});
+   // Read the counter and switch themes in one task. A river redraw between two
+   // browser calls could otherwise satisfy the wait with the preceding theme.
+   const frames=await page.evaluate(theme=>{
+    const before=window.__BN_MAP_DIAGNOSTICS__.frames;
+    document.querySelector('#themeSwitch [data-theme="'+theme+'"]').click();
+    return before;
+   },theme);
+   await page.waitForFunction(({frames,id,theme})=>{
+    const m=window.__BN_MAP_DIAGNOSTICS__;
+    return m.frames>frames && m.selected===id && document.querySelector('#occurrenceCategory').value===theme;
+   },{frames,id,theme},{timeout:16000});
    const a=await page.evaluate(()=>{
     const r=window.__BN_MAP_DIAGNOSTICS__;
     const els=[...document.querySelectorAll('#mapKeyItems [data-resource-type]')];
