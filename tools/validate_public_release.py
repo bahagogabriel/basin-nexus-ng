@@ -179,6 +179,12 @@ for c,d,offset,kind,names,places,note in review['rows']:
    assert offset in {*range(4,16),26,*range(45,49),*range(51,61),*range(63,67)}
   else:
    assert offset in {'row 1 & 28',*('row '+str(n) for n in range(2,39) if n!=28)}
+ elif isinstance(offset,str):
+  tables={(13,36,2):13,(16,29,2):23,(16,29,3):11,(3,6,1):45,(20,15,1):26}
+  match=re.fullmatch(r'Table (\d), row (\d+)',offset)
+  assert match
+  table,row=map(int,match.groups())
+  assert 2<=row<=tables[c,d,table] and (d,row)!=(15,3)
  else:
   assert (c,d,offset) in paragraphs
  for place in places:

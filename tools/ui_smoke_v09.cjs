@@ -68,7 +68,7 @@ async function testResourceCoverageAcross20(page){
      plotted:r.resourceMarkerHits,plottedTypes:r.visibleResourceTypes?.length||0,
      hidden:r.resourceHiddenCount,inside:r.resourceMarkerInsideCatchment,
      key:els.length,unshown:unshown.length,types:new Set(r.visibleResourceTypes||[]).size,
-     catalogLoaded:document.querySelector('#mapKeyMeta')?.textContent?.includes('LGA types visible')};
+     catalogLoaded:/LGA types visible|reported · no matched LGA|No indexed reports/.test(document.querySelector('#mapKeyMeta')?.textContent)};
    });
    assert(a.catalogLoaded,id+': original source inventory did not load');
    assert(a.inside,id+' '+theme+': marker outside selected catchment polygon');
@@ -76,6 +76,9 @@ async function testResourceCoverageAcross20(page){
    assert.equal(a.sourceItems,coverage[id+'|'+theme].source,id+' '+theme+': preserve original catchment-only reports without invented coordinates');
    assert.equal(a.plottedTypes,a.types,id+' '+theme+': map marker visibility ledger inconsistent');
    assert.equal(a.unshown,a.mapped-a.plottedTypes,id+' '+theme+': unshown map-key types must be marked');
+   assert(a.mapped+a.source>0,id+' '+theme+': missing both mapped and wider reports');
+   if(id==='SCMP-C13'&&theme==='mineral')assert(a.mapped>=12,'Oshin-Oyi table links missing');
+   if(id==='SCMP-C16'&&theme==='water')assert(a.mapped>=3,'Shemankar water table missing');
    if(a.mapped)assert(a.plotted>0,id+' '+theme+': blank map despite LGA coverage');
    if(id==='SCMP-C15'&&theme==='crop'){
     assert.equal(a.plottedTypes,3);
@@ -106,7 +109,7 @@ async function testResourceCoverageAcross20(page){
   }
  }
  assert.equal(cases,100);
- console.log('S22.3 ALL CATCHMENTS PASS: '+cases+' theme/catchment views; '+catchmentOnly+' with catchment-only source terms; '+offscreen+' with explicit offscreen key symbols');
+ console.log('S23 ALL CATCHMENTS PASS: '+cases+' theme/catchment views; '+catchmentOnly+' with catchment-only source terms; '+offscreen+' with explicit offscreen key symbols');
  await page.locator('#overviewBtn').click();
 }
 async function testWaterLayers(page,name){

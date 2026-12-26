@@ -1707,7 +1707,7 @@ function citations(r){
  if(r.loc)return [r.loc];
  if(r.source_document)return [r.source_document+(r.source_row?' · row '+r.source_row:'')];
  if(!r.source_locators?.length)return ['Published SCMP plan'];
- return r.source_locators.map(x=>typeof x==='string'?'Communiqué · ¶ '+x.replace(/^P/,''):x.document+' · ¶ '+(x.paragraph+1));
+ return r.source_locators.map(x=>typeof x==='string'?('Communiqué · '+(x.startsWith('P')?'¶ '+x.slice(1):x)):x.document+' · ¶ '+(x.paragraph+1));
 }
 function allOccurrenceRecords(){return mappedRows}
 function reportNote(r){return r.note||review?.qualifiers[r.id]||''}
@@ -1878,7 +1878,7 @@ function syncMapKeyVisibility(){
  }
  const sourceOnly=root.querySelectorAll('.mapKeyItem--source').length;
  const meta=el('mapKeyMeta');
- if(meta)meta.textContent=onscreen+'/'+items.length+' LGA types visible'+(sourceOnly?' · '+sourceOnly+' without LGA':'');
+ if(meta)meta.textContent=items.length?onscreen+'/'+items.length+' LGA types visible'+(sourceOnly?' · '+sourceOnly+' without LGA':''):sourceOnly?sourceOnly+' reported · no matched LGA':'No indexed reports';
 }
 function resourceStyle(category){
  return ({crop:{symbol:'🌾',color:'#3e9150'},mineral:{symbol:'◆',color:'#9b7034'},ecology:{symbol:'♣',color:'#287863'},water:{symbol:'≋',color:'#277fad'},pressure:{symbol:'!',color:'#c65b3b'}})[category]||{symbol:'?',color:'#555'};
@@ -1899,7 +1899,7 @@ function renderOccurrenceList(c){
  const groups=displayOccurrenceRows(c.id);
  if(!occurrenceData&&!stakeholderLGAEvidence&&!supplementaryLGAEvidence)return '<section class="profileThemePanel" id="profileOccurrences"><h3>Reported resources</h3><p>Loading LGA reports…</p></section>';
  const items=groups.map(g=>{const r=g[0],sub=g.length>1?g.length+' reported records':'LGA report';return '<button type="button" class="occurrenceRow" data-occurrence-select="'+esc(r.id)+'">'+resourceIconMarkup(r)+'<span><b>'+esc(canonicalResourceName(r.name))+'</b><small>'+esc(r.lga_name)+' LGA · '+esc(g.map(reportNote).filter(Boolean).join(' · ')||sub)+'</small></span></button>'}).join('');
- return '<section class="profileThemePanel" id="profileOccurrences"><div id="occurrenceDetail" class="occurrenceDetail" aria-live="polite"></div><div class="resourceListTitle"><h3>'+esc(themeLabel(el('occurrenceCategory')?.value||'mineral'))+' reported by LGA</h3><small>'+groups.length+' mapped entries</small></div><p class="captionline">Choose a row for its source. A symbol represents an LGA report, not a surveyed site.</p><div class="occurrenceRows">'+(items||'<p>No LGA reports mapped for this theme in this catchment.</p>')+'</div></section>'+renderCatchmentOnlyReports(c);
+ return '<section class="profileThemePanel" id="profileOccurrences"><div id="occurrenceDetail" class="occurrenceDetail" aria-live="polite"></div><div class="resourceListTitle"><h3>'+esc(themeLabel(el('occurrenceCategory')?.value||'mineral'))+' reported by LGA</h3><small>'+groups.length+' mapped entries</small></div><p class="captionline">Choose a row for its source. Symbols represent reports at LGA level. Exact sites remain unverified.</p><div class="occurrenceRows">'+(items||'<p>No LGA reports mapped for this theme in this catchment.</p>')+'</div></section>'+renderCatchmentOnlyReports(c);
 }
 function refreshOccurrenceProfile(){
  const c=catchments.find(x=>x.id===selected),old=el('profileOccurrences');if(!c||!old)return;
@@ -2176,9 +2176,9 @@ function updateOriginalStatementList(){
  if(!selected||!originalStatements||!el('originalStatementEntries'))return;
  const term=el('originalTextSearch').value.toLowerCase().trim();
  const extra=el('supplementMatches');
- const supplement=(review?.rows||[]).filter(([num,d])=>'SCMP-C'+String(num).padStart(2,'0')===selected&&d===37);
+ const supplement=(review?.rows||[]).filter(([num,d,p])=>'SCMP-C'+String(num).padStart(2,'0')===selected&&(d===37||typeof p==='string'));
  const hits=supplement.filter(r=>[r[4],r[5],r[6]].join(' ').toLowerCase().includes(term));
- extra.innerHTML=hits.length&&el('originalDocType').value==='all'&&['all','resources'].includes(el('originalTopic').value)?'<details '+(term?'open':'')+'><summary>Kaduna submission · '+hits.length+' indexed entries</summary><ul class="sourceLines">'+hits.map(r=>'<li>'+esc(r[4].join(', '))+' · '+esc(r[6])+'<small>'+esc(r[5].join(', '))+' · '+esc(typeof r[2]==='number'?'¶ '+(r[2]+1):r[2])+'</small></li>').join('')+'</ul></details>':'';
+ extra.innerHTML=hits.length&&el('originalDocType').value==='all'&&['all','resources'].includes(el('originalTopic').value)?'<details '+(term?'open':'')+'><summary>Additional source entries · '+hits.length+'</summary><ul class="sourceLines">'+hits.map(r=>'<li>'+esc(r[4].join(', '))+' · '+esc(r[6])+'<small>'+esc([r[5].join(', '),review.documents[r[1]]].filter(Boolean).join(' · '))+' · '+esc(typeof r[2]==='number'?'¶ '+(r[2]+1):r[2])+'</small></li>').join('')+'</ul></details>':'';
  const rows=originalSourceItems(selected),shown=rows.slice(0,originalShown);
  el('originalStatementCount').textContent=rows.length+' matching communiqué or vision statements · '+shown.length+' displayed';
  el('originalStatementEntries').innerHTML=shown.map(x=>'<article class="sourceStatementItem"><b>'+esc(originalSections[x.s]||x.s)+'</b><p>'+esc(x.t)+'</p><small>'+esc(originalStatements.documents[x.d])+' · ¶ '+(Number(x.p)+1)+'</small></article>').join('')||'<p>No matching communiqué or vision statements.</p>';
@@ -2815,7 +2815,7 @@ el('occurrenceLayerToggle').addEventListener('click',async()=>{
 el('details').addEventListener('click',e=>{const b=e.target.closest('[data-occurrence-select]');if(b)showOccurrenceRecord(b.dataset.occurrenceSelect)});
 el('reportList').addEventListener('click',()=>{
  setProfileView('resources');
- el('profileOccurrences')?.scrollIntoView({block:'nearest'});
+ el(uniqueMappedTypes().length?'profileOccurrences':'catchmentOnlyReports')?.scrollIntoView({block:'nearest'});
 });
 for(const root of ['mapKeyItems','details'])el(root).addEventListener('click',e=>{
  const b=e.target.closest('[data-resource-type],[data-report-key]');
