@@ -27,18 +27,27 @@ async function testResourceCoverageAcross20(page){
  await page.waitForFunction(()=>document.querySelector('#mapKey')&&document.querySelector('#catchmentList [data-id="SCMP-C20"]'),null,{timeout:30000});
  const ids=Array.from({length:20},(_,i)=>'SCMP-C'+String(i+1).padStart(2,'0'));
  const coverage=await page.evaluate(async()=>{
-  const [stake,pub,sup,atlas]=await Promise.all([
+  const [stake,pub,sup,atlas,review]=await Promise.all([
    'stakeholder_lga_occurrences.json','public_lga_occurrences.json',
-   'supplementary_lga_resource_references.json','stakeholder_resource_atlas.json'
+   'supplementary_lga_resource_references.json','stakeholder_resource_atlas.json','resource_review.json'
   ].map(x=>fetch('data/'+x).then(r=>r.json())));
-  const map=[...stake.records,...pub.records,...sup.records];
+  const map=[...stake.records,...pub.records,...sup.records].filter(r=>!review.excludeLga[r.id]);
+  const terms=atlas.resources.filter(r=>!review.excludeTerm[r.id]);
+  for(const [i,d,p,k,names,places] of review.rows){
+   const category={m:'mineral',c:'crop',w:'water',e:'ecology',p:'pressure'}[k];
+   const catchment_id='SCMP-C'+String(i).padStart(2,'0');
+   for(const name of names){
+    terms.push({catchment_id,category,reported_resource:name});
+    if(places.length)map.push({catchment_id,category,name});
+   }
+  }
   const canonical=n=>window.BNResourceIcons.canonical(n).trim().toLowerCase();
   const out={};
   for(let i=1;i<=20;i++)for(const cat of ['crop','mineral','ecology','water','pressure']){
    const id='SCMP-C'+String(i).padStart(2,'0');
    const mapped=new Set(map.filter(r=>r.catchment_id===id&&r.category===cat).map(r=>cat+'|'+canonical(r.name)));
-   const source=atlas.resources.filter(r=>r.catchment_id===id&&r.category===cat&&!mapped.has(cat+'|'+canonical(r.reported_resource)));
-   out[id+'|'+cat]={mapped:mapped.size,source:source.length};
+   const source=terms.filter(r=>r.catchment_id===id&&r.category===cat&&!mapped.has(cat+'|'+canonical(r.reported_resource)));
+   out[id+'|'+cat]={mapped:mapped.size,source:new Set(source.map(r=>canonical(r.reported_resource))).size};
   }
   return out;
  });
@@ -67,6 +76,18 @@ async function testResourceCoverageAcross20(page){
    assert.equal(a.sourceItems,coverage[id+'|'+theme].source,id+' '+theme+': preserve original catchment-only reports without invented coordinates');
    assert.equal(a.plottedTypes,a.types,id+' '+theme+': map marker visibility ledger inconsistent');
    assert.equal(a.unshown,a.mapped-a.plottedTypes,id+' '+theme+': unshown map-key types must be marked');
+   if(a.mapped)assert(a.plotted>0,id+' '+theme+': blank map despite LGA coverage');
+   if(id==='SCMP-C15'&&theme==='crop'){
+    assert.equal(a.plottedTypes,3);
+    assert.equal(a.source,17);
+    await page.locator('#mapKeyItems [data-report-key="crop|acha (fonio)"]').click();
+    assert.match(await page.locator('#occurrenceDetail').innerText(),/Plateau LGAs/);
+    await page.locator('#sourceReader > summary').click();
+    await page.locator('#originalTextSearch').fill('Beniseed');
+    assert.match(await page.locator('#originalStatementEntries').innerText(),/Fonio/);
+    await page.locator('#originalTextSearch').fill('Kangimi');
+    assert.match(await page.locator('#supplementMatches').innerText(),/Kangimi Dam/);
+   }
    if(a.source>0)catchmentOnly++;
    if(a.unshown>0)offscreen++;
    cases++;
@@ -948,7 +969,9 @@ async function testEvidenceCatalogueFixture(browser){
 (async()=>{try{
  await ready();browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const desktop=await browser.newPage({viewport:{width:1512,height:950}});
- await test(desktop,'desktop');await testResourceCoverageAcross20(desktop);await assertIdleStability(desktop,'desktop after drag');await desktop.close();
+ await test(desktop,'desktop');await testResourceCoverageAcross20(desktop);
+ const scaled=await browser.newPage({viewport:{width:1320,height:775},deviceScaleFactor:1.25});
+ await scaled.goto(url);await testResourceCoverageAcross20(scaled);await scaled.close();await assertIdleStability(desktop,'desktop after drag');await desktop.close();
  await testReachComparison(browser);
  await testFaoSourceTopology(browser);
  await testOriginalPublisherGapReview(browser);

@@ -4,7 +4,7 @@ from pathlib import Path
 import json, re
 root=Path(__file__).resolve().parents[1]
 site=root/'site'
-allowed={'index.html','climate.js','resource-icons.js','data/nasa_power_20_catchment_point_climate_2005_2025.json','data/integrated_catchment_indicator_register.json','data/integrated_catchment_indicator_register.csv','data/catchments.geojson','data/registry.json','data/catchments.csv','data/build_report.json','data/nigeria_boundary.geojson','data/international_context.json','data/admin_crosswalk_provisional.json','data/catchment_states_provisional.csv','data/catchment_lgas_provisional.csv','data/adm1_states_provisional.geojson','data/adm2_lgas_study_provisional.geojson','data/admin_map_layer_QA.json','data/rivers_overview.geojson','data/lakes_overview.geojson','data/hydro_reference_metadata.json','data/detailed_river_manifest.json','data/fao_downstream_summary.json','data/fao_downstream_index.json','data/fao_endpoint_gap_summary.json','data/fao_endpoint_gap_index.json','data/fao_three_original_gap_resolution.json','data/fao_89_catchment_source_boundary_audit.json','data/fao_89_catchment_source_boundary_audit.csv','data/fao_study_area_overlap_outlet_readiness.json','data/fao_model_boundary_exit_screen_records.csv','data/river_reach_comparison.json','data/river_reach_comparison.csv','data/stakeholder_coverage_index.json','data/source_content_publication_model.json','data/stakeholder_source_detail.json','data/stakeholder_resource_atlas.json','data/stakeholder_lga_occurrences.json','data/supplementary_lga_resource_references.json','data/public_lga_occurrences.json','data/public_evidence_catalogue.json','data/external_reference_sources.json','data/wa_dams_2026_catchment_reference_counts.json','data/wa_dams_2026_source_quality.json','data/confirmed_dam_sites.json','data/wa_dam_compiled_reference_preview.json',*{f'data/river_network/SCMP-C{i:02d}.geojson' for i in range(1,21)},'.nojekyll'}
+allowed={'data/resource_review.json','index.html','climate.js','resource-icons.js','data/nasa_power_20_catchment_point_climate_2005_2025.json','data/integrated_catchment_indicator_register.json','data/integrated_catchment_indicator_register.csv','data/catchments.geojson','data/registry.json','data/catchments.csv','data/build_report.json','data/nigeria_boundary.geojson','data/international_context.json','data/admin_crosswalk_provisional.json','data/catchment_states_provisional.csv','data/catchment_lgas_provisional.csv','data/adm1_states_provisional.geojson','data/adm2_lgas_study_provisional.geojson','data/admin_map_layer_QA.json','data/rivers_overview.geojson','data/lakes_overview.geojson','data/hydro_reference_metadata.json','data/detailed_river_manifest.json','data/fao_downstream_summary.json','data/fao_downstream_index.json','data/fao_endpoint_gap_summary.json','data/fao_endpoint_gap_index.json','data/fao_three_original_gap_resolution.json','data/fao_89_catchment_source_boundary_audit.json','data/fao_89_catchment_source_boundary_audit.csv','data/fao_study_area_overlap_outlet_readiness.json','data/fao_model_boundary_exit_screen_records.csv','data/river_reach_comparison.json','data/river_reach_comparison.csv','data/stakeholder_coverage_index.json','data/source_content_publication_model.json','data/stakeholder_source_detail.json','data/stakeholder_resource_atlas.json','data/stakeholder_lga_occurrences.json','data/supplementary_lga_resource_references.json','data/public_lga_occurrences.json','data/public_evidence_catalogue.json','data/external_reference_sources.json','data/wa_dams_2026_catchment_reference_counts.json','data/wa_dams_2026_source_quality.json','data/confirmed_dam_sites.json','data/wa_dam_compiled_reference_preview.json',*{f'data/river_network/SCMP-C{i:02d}.geojson' for i in range(1,21)},'.nojekyll'}
 actual={p.relative_to(site).as_posix() for p in site.rglob('*') if p.is_file()}
 assert actual==allowed, f'Unexpected public files: missing={allowed-actual},extra={actual-allowed}'
 registry=json.loads((site/'data/registry.json').read_text('utf-8'))
@@ -158,3 +158,31 @@ for forbidden in ('drive.google.com/file/', 'SCMP_Evidence_Register_REVIEW',
     assert forbidden.lower() not in html.lower(), f'Sensitive or review-only reference: {forbidden}'
 assert all(p.stat().st_size < (4_000_000 if 'river_network/' in p.relative_to(site).as_posix() else 2_000_000) for p in site.rglob('*') if p.is_file())
 print('PUBLIC RELEASE GATE: PASS — 20 geographic features, approved file allowlist, alias, geometry metadata and review-data exclusions')
+
+# S23 additions must resolve to the paragraph index or the reviewed Kaduna table.
+review=json.loads((site/'data/resource_review.json').read_text('utf-8'))
+detail=json.loads((site/'data/stakeholder_source_detail.json').read_text('utf-8'))
+areas=json.loads((site/'data/admin_crosswalk_provisional.json').read_text('utf-8'))['byCatchment']
+assert review['schema']=='BN23'
+assert review['documents']==detail['documents']+['Kaduna Contribution to Engagement.docx']
+assert set(review)=={'schema','basis','columns','documents','rows','excludeLga','excludeTerm','qualifiers'}
+assert not re.search(r'(?i)https?://|@|\+234|\b\d{10,}\b|latitude|longitude|coordinates|signature',json.dumps(review))
+paragraphs={(int(x['c'][-2:]),x['d'],x['p']) for x in detail['entries']}
+assert {r[0] for r in review['rows']}==set(range(1,21))
+for c,d,offset,kind,names,places,note in review['rows']:
+ assert kind in {'m','c','w','e','p'} and names
+ assert all(isinstance(x,str) and x and len(x)<=65 for x in names+places)
+ assert isinstance(note,str) and len(note)<=200
+ if d==37:
+  assert c==15
+  if isinstance(offset,int):
+   assert offset in {*range(4,16),26,*range(45,49),*range(51,61),*range(63,67)}
+  else:
+   assert offset in {'row 1 & 28',*('row '+str(n) for n in range(2,39) if n!=28)}
+ else:
+  assert (c,d,offset) in paragraphs
+ for place in places:
+  assert len([a for a in areas[f'SCMP-C{c:02d}']['lgas'] if a['name']==place and a['km2']>=.5])==1
+assert len({x for c,d,p,k,terms,places,_ in review['rows'] if d==37 and k=='c' and not places for x in terms})==18
+assert len({p for c,d,p,k,terms,places,_ in review['rows'] if d==37 and isinstance(p,str)})==37
+print('S23 source and LGA review passed for all 20 catchments')
