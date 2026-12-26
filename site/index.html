@@ -806,11 +806,13 @@ function renderDetailedRivers(sc){
  }
  ctx.restore();return true
 }
+// Profile river counts come from the manifest. Loading geometry must not
+// replace the active source reader or clear a visitor's selection.
 async function loadDetailedFor(id){
  if(!detailedManifest?.files?.[id]){updateDetailedStatus('error');return}
  if(detailAbort){detailAbort.abort();detailAbort=null}
  const token=++detailSequence;
- if(detailCache.has(id)){const cached=detailCache.get(id);detailCache.delete(id);detailCache.set(id,cached);updateDetailedStatus('ready');mapMetrics.detailFor=id;mapMetrics.detailCount=cached.count;renderDetails();schedulePaint();return}
+ if(detailCache.has(id)){const cached=detailCache.get(id);detailCache.delete(id);detailCache.set(id,cached);updateDetailedStatus('ready');mapMetrics.detailFor=id;mapMetrics.detailCount=cached.count;schedulePaint();return}
  if(!riversOn||riverScope!=='selected')return;
  updateDetailedStatus('loading','Downloading river reaches for '+(detailedManifest.files[id].name||'selected catchment')+'…');
  const ctrl=new AbortController();detailAbort=ctrl;
@@ -836,11 +838,11 @@ async function loadDetailedFor(id){
   detailCache.set(id,entry);
   while(detailCache.size>2)detailCache.delete(detailCache.keys().next().value);
   mapMetrics.detailFor=id;mapMetrics.detailCount=entry.count;mapMetrics.detailPrepareMs=Math.round(performance.now()-begin);
-  updateDetailedStatus('ready');renderDetails();schedulePaint()
+  updateDetailedStatus('ready');schedulePaint()
  }catch(e){
   if(e.name==='AbortError'||token!==detailSequence)return;
   console.error('Detailed river network unavailable',id,e);
-  updateDetailedStatus('error');renderDetails();schedulePaint()
+  updateDetailedStatus('error');schedulePaint()
  }finally{if(detailAbort===ctrl)detailAbort=null}
 }
 function hitDetailedRiver(world){
@@ -2201,6 +2203,9 @@ function renderDetails(){
   el('details').innerHTML='<div class="eyebrow">Explore the region</div><h2>20 strategic catchments</h2><p class="intro">Choose a catchment from the map or directory to explore its river network and reported resources.</p><p class="captionline">Use Layers to select a resource theme and adjust boundaries, water layers and research reference overlays.</p>';
   return;
  }
+ const priorReader=el('sourceReader');
+ const keepReader=priorReader?.dataset.catchment===c.id;
+ const previousDetail=keepReader?el('occurrenceDetail'):null;
  const river=detailedManifest?.files?.[c.id],admin=administrative?.byCatchment?.[c.id];
  const stateCount=admin?.states?.length||0,lgaCount=admin?.lgas?.length||0;
  const snapshot='<p id="profileSnapshot" class="profileSummaryStat" role="status">Loading LGA report coverage…</p>';
@@ -2215,6 +2220,13 @@ function renderDetails(){
   +'<div class="profileQuickFacts"><div class="profileFact"><b>'+Math.round(c.area_km2).toLocaleString()+' km²</b><small>catchment area</small></div>'+rivers+'</div>'
   +geography+selectedNote+'</section>'
   +'<section class="profilePane" data-profile-pane="resources"><details id="sourceReader"><summary>Search stakeholder statements</summary>'+renderOriginalStatementsPanel(c)+'</details><p class="captionline">Use Layers to change themes. Reports include markets, projects and historical uses. Select a type in the key to see all its sources.</p>'+renderOccurrenceList(c)+legend+'</section>';
+ const reader=el('sourceReader');
+ reader.dataset.catchment=c.id;
+ if(keepReader){
+  reader.open=priorReader.open;
+  for(const name of ['originalTextSearch','originalTopic','originalDocType'])el(name).value=priorReader.querySelector('#'+name).value;
+  if(previousDetail?.childElementCount)el('occurrenceDetail')?.replaceWith(previousDetail);
+ }
  updateOriginalStatementList();
  setProfileView(profilePaneChoice);
  refreshProfileSnapshot();refreshResourceLegend();refreshQuickMapKey();
@@ -2950,7 +2962,7 @@ canvas.addEventListener('keydown',e=>{
  else if(e.key.startsWith('Arrow')){e.preventDefault();const d=viewport.w*.065;
   setView({...viewport,x:viewport.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),y:viewport.y+(e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0)})}
 });
-window.addEventListener('bn:climate-ready',()=>{if(selected)renderDetails()});
+
 Promise.all([fetch('data/registry.json').then(r=>{if(!r.ok)throw new Error('registry download failed');return r.json()}),fetch('data/catchments.geojson').then(r=>{if(!r.ok)throw new Error('geometry download failed');return r.json()}),fetch('data/nigeria_boundary.geojson').then(r=>{if(!r.ok)throw new Error('national boundary download failed');return r.json()}),fetch('data/international_context.json').then(r=>{if(!r.ok)throw new Error('border context download failed');return r.json()}),fetch('data/admin_crosswalk_provisional.json').then(r=>{if(!r.ok)throw new Error('admin crosswalk download failed');return r.json()}),fetch('data/adm1_states_provisional.geojson').then(r=>{if(!r.ok)throw new Error('state boundary download failed');return r.json()}),fetch('data/rivers_overview.geojson').then(r=>{if(!r.ok)throw new Error('river layer download failed');return r.json()}),fetch('data/lakes_overview.geojson').then(r=>{if(!r.ok)throw new Error('lake layer download failed');return r.json()}),fetch('data/hydro_reference_metadata.json').then(r=>{if(!r.ok)throw new Error('hydro metadata download failed');return r.json()}),fetch('data/detailed_river_manifest.json').then(r=>{if(!r.ok)throw new Error('FAO detailed network manifest failed');return r.json()}),fetch('data/river_reach_comparison.json').then(r=>{if(!r.ok)throw Error('river comparison unavailable');return r.json()}).catch(()=>null),fetch('data/fao_downstream_summary.json').then(r=>{if(!r.ok)throw Error('source topology summary unavailable');return r.json()}).catch(()=>null),fetch('data/fao_endpoint_gap_summary.json').then(r=>{if(!r.ok)throw Error('model geometry QA unavailable');return r.json()}).catch(()=>null),fetch('data/fao_three_original_gap_resolution.json').then(r=>{if(!r.ok)throw Error('original publisher comparison unavailable');return r.json()}).catch(()=>null),fetch('data/fao_89_catchment_source_boundary_audit.json').then(r=>{if(!r.ok)throw Error('89 source associations not available');return r.json()}).catch(()=>null),fetch('data/fao_study_area_overlap_outlet_readiness.json').then(r=>{if(!r.ok)throw Error('outlet-readiness model source unavailable');return r.json()}).catch(()=>null),fetch('data/stakeholder_coverage_index.json').then(r=>{if(!r.ok)throw Error('source coverage metadata failed');return r.json()}),fetch('data/source_content_publication_model.json').then(r=>{if(!r.ok)throw Error('content model unavailable');return r.json()}).catch(()=>null),fetch('data/public_evidence_catalogue.json').then(r=>{if(!r.ok)throw Error('public evidence catalogue failed');return r.json()}).catch(()=>null),fetch('data/wa_dams_2026_source_quality.json').then(r=>{if(!r.ok)throw Error('dam-source completeness data failed');return r.json()}).catch(()=>null),fetch('data/wa_dam_compiled_reference_preview.json').then(r=>{if(!r.ok)throw Error('compiled source points unavailable');return r.json()}).catch(()=>null)]).then(([registry,collection,country,context,admin,states,rivers,lakes,hydroMeta,detailMeta,reachData,sourceTopology,sourceGeometry,uncutThree,source89,sourceOutlet,knowledge,sourceModel,evidence,damSource,damPreview])=>{if(registry.length!==20||collection.features.length!==20||country.features.length!==1||context.total_catchments!==20||admin.totalCatchments!==20||states.features.length!==37)throw new Error('Unexpected geometry counts');catchments=registry;geo=collection.features;national=country;countryContext=context;administrative=admin;reviewReady.then(installReview).catch(e=>{console.warn(e);reviewError=true;refreshProfileSnapshot()});admStates=states;detailedManifest=detailMeta;riverComparison=acceptRiverComparison(reachData)?reachData:null;renderRiverComparison();faoTopologySummary=acceptFaoTopologySummary(sourceTopology)?sourceTopology:null;renderFaoTopology();faoGeometrySummary=acceptFaoGeometrySummary(sourceGeometry)?sourceGeometry:null;renderFaoGeometryQA();faoUncutThree=acceptFaoThreeUncutReview(uncutThree)?uncutThree:null;renderFaoThreeUncutReview();el('fao89Catchment').innerHTML='<option value="all">All 20 catchments</option>'+catchments.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');fao89Audit=acceptFao89Audit(source89)?source89:null;renderFao89Audit();el('faoOutletCatchment').innerHTML='<option value="all">All catchments</option>'+catchments.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');faoOutletPreflight=acceptFaoOutletPreflight(sourceOutlet)?sourceOutlet:null;renderFaoOutletPreflight();if(detailMeta.status!=='PROVISIONAL_DETAILED_RIVER_NETWORK'||Object.keys(detailMeta.files).length!==20)throw Error('Unverified FAO river manifest');if(knowledge.publication_status!=='PUBLIC_METADATA_ONLY'||knowledge.source_documents_reviewed!==20||knowledge.catchments.length!==20||knowledge.source_contents_published!==false)throw Error('Invalid knowledge index');knowledgeIndex=knowledge;sourceContentModel=(sourceModel&&sourceModel.schema_version==='BN_SOURCE_CONTENT_PUBLIC_V1'&&sourceModel.publication_status==='PUBLIC_METADATA_ONLY'&&sourceModel.catchments?.length===20&&sourceModel.individual_public_claims_approved===0&&sourceModel.catchments.every(x=>x.public_approved_claims===0&&x.review_release_status==='HOLD'))?sourceModel:null;damQuality=acceptPublicDamSourceQuality(damSource)?damSource:null;compiledDamData=acceptCompiledDamPoints(damPreview)?damPreview:null;el('compiledDamToggle').disabled=!compiledDamData;el('compiledDamQuickToggle').disabled=!compiledDamData;el('compiledDamStatus').textContent=compiledDamData?'Compiled research references ready (186); hidden by default, 0 confirmed dams. Three disputed labels withheld.':'Compiled source-point layer unavailable or invalid; zero confirmed dams. All references withheld.';publicEvidence=acceptPublicEvidence(evidence)?evidence:null;evidenceLoadState=publicEvidence?'ready':'unavailable';initKnowledgeStates();cacheBasePaths();cacheHydro(rivers,lakes,hydroMeta);const shared=restoreSharedCatchment();if(shared)choose(shared,true);else showOverview();renderKnowledge()}).catch(e=>{el('catchmentList').innerHTML='<div class="empty">Map data could not be loaded. Open this site through GitHub Pages or a local web server.</div>';el('details').innerHTML='<div class="aside">The map is temporarily unavailable. Please refresh after deployment finishes.</div>';console.error('Basin Nexus NG data error',e)});
 })();
 </script></body></html>

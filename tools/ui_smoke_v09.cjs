@@ -98,6 +98,9 @@ async function testResourceCoverageAcross20(page){
     assert.match(await page.locator('#originalStatementEntries').innerText(),/Fonio/);
     await page.locator('#originalTextSearch').fill('Kangimi');
     assert.match(await page.locator('#supplementMatches').innerText(),/Kangimi Dam/);
+    await page.waitForFunction(()=>window.__BN_MAP_DIAGNOSTICS__.detailFor==='SCMP-C15');
+    assert(await page.locator('#originalTextSearch').isVisible(),'River load must preserve the reader');
+    assert.equal(await page.locator('#originalTextSearch').inputValue(),'Kangimi');
    }
    if(a.source>0)catchmentOnly++;
    if(a.unshown>0)offscreen++;
