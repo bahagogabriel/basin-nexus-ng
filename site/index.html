@@ -496,9 +496,32 @@ header .nav button{padding:8px 12px}
 .catchmentOnlyRow small{display:block;line-height:1.4;color:#7e6948}
 .mapKeyHeading small{line-height:1.35}
 
-</style><script src="climate.js" defer></script><script src="resource-icons.js" defer></script></head><body>
+#sourceReader{border:1px solid #bed9cc;border-radius:10px;margin:6px 0;padding:10px;background:#f3faf6;overflow-wrap:anywhere}
+#sourceReader summary{cursor:pointer;font-size:13px;font-weight:700;color:#126256}
+#sourceReader select,#sourceReader input{display:block;width:100%;min-width:0;margin:4px 0 10px;padding:8px;font:inherit;border-radius:6px;border:1px solid #afc7bf}
+#sourceReader label,#sourceReader p,.sourceLines{font-size:13px;line-height:1.45}
+#sourceReader .sourceStatementEntries,.sourceLines{max-height:330px;overflow:auto;overscroll-behavior:contain}
+#sourceReader article,.sourceLines li{padding:9px 2px;border-top:1px solid #c8dbd3}
+.sourceLines{list-style:none;padding:0;margin:0}
+.sourceLines small,#sourceReader small{display:block;overflow-wrap:anywhere;color:#476963;font-size:11px}
+#occurrenceDetail:not(:empty){padding:10px;background:#edf8f5;border:1px solid #bddacf;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.mapKeyItem--outside{opacity:1;background:#f3f7f5}
+.mapKeyItem:hover,.mapKeyItem:focus-visible{border-color:#148476;background:#e2f4ef}
+.occurrenceRow small{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:1181px){
+ #pageExplore .columns{height:clamp(570px,calc(100dvh - 180px),970px);grid-template-rows:minmax(0,1fr)}
+ #pageExplore .columns>.panel{height:100%;min-height:0;grid-column:auto}
+ #pageExplore .columns .details{height:100%;overflow:auto}
+}
+@media(min-width:981px) and (max-width:1180px){#pageExplore .columns{grid-template-columns:224px minmax(0,1fr)}}
+#reportList{background:none;color:#125e53;border:0;padding:1px 0;font-size:11px;font-weight:bold;text-decoration:underline;text-align:left}
+#reportList[hidden]{display:none}
+#reportList:hover{color:#0d423a}
+#mapKey .mapKeyItem[aria-pressed="true"]{border:2px solid #13786b}
+#supplementMatches{overflow-wrap:anywhere;margin:0}
+</style><script src="climate.js"   defer></script><script src="resource-icons.js" defer></script></head><body>
 <header><div class="top"><a href="#" class="brand" id="brandHome" aria-label="Basin Nexus NG Home"><div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 12c6 0 7 11 15 11s9-11 15-11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 24c4 0 5 7 12 7s8-7 12-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="10" r="3" fill="currentColor"/></svg></div><div><div class="brandname">Basin Nexus <span>NG</span></div><div class="brandsub">NIGERIA'S OPEN CATCHMENT KNOWLEDGE ATLAS</div></div></a><div class="nav"><button id="navExplore" aria-current="page">Explore map</button><button id="navGuide">Start here</button><button id="navKnowledge" hidden aria-hidden="true" tabindex="-1">Knowledge index</button><button id="navData">Data & downloads</button><button id="navAbout">About</button></div><div class="status">PUBLIC GEOGRAPHY PREVIEW</div></div></header>
-<main class="layout" id="pageExplore"><div class="hero" aria-label="Atlas introduction"><div class="hero-copy"><div class="eyebrow">Basin Nexus NG · Spatial discovery</div><h1>Explore Northern Nigeria’s strategic catchments</h1><p>Choose a catchment, explore its rivers and boundaries, and inspect public geographic data. Some catchments extend beyond Nigeria. <a href="#guide" id="heroGuideLink">Start here · Visitor guide</a></p></div><div class="stats" aria-label="Atlas coverage"><div class="stat"><b>20</b><small>Catchments</small></div><div class="stat"><b>2026</b><small>River data</small></div></div></div>
+<main class="layout" id="pageExplore"><div class="hero" aria-label="Atlas introduction"><div class="hero-copy"><div class="eyebrow">Basin Nexus NG · Spatial discovery</div><h1>Explore Northern Nigeria’s strategic catchments</h1><p>Choose a catchment and use Layers to explore stakeholder reports. <a href="#guide" id="heroGuideLink">Start here · Visitor guide</a></p></div><div class="stats" aria-label="Atlas coverage"><div class="stat"><b>20</b><small>Catchments</small></div><div class="stat"><b>2026</b><small>River data</small></div></div></div>
 <div class="columns" id="columns"><section class="panel directory" aria-label="Catchment directory"><div class="panelhead"><h2>Catchment directory</h2><p>Search catchment, state or LGA</p><input class="search" id="catchmentSearch" aria-label="Find catchment, state or LGA" placeholder="Find catchment, state or LGA..."></div><div class="list" id="catchmentList" aria-live="polite"><div class="spinner">Loading catchments…</div></div><div class="count" id="catchmentCount">20 catchments</div></section>
 <section class="panel mapPanel" aria-label="Interactive strategic catchment and river map"><div class="maphead">
   <div class="map-title"><h2>Explore the map</h2><p id="mapActiveSummary" aria-live="polite">20 strategic catchments · choose a region to explore its rivers</p></div>
@@ -518,7 +541,7 @@ header .nav button{padding:8px 12px}
       <div class="layerSection"><strong>Legend &amp; sources</strong><details class="countryLegend" id="countryLegend"><summary>Legend &amp; sources</summary><div class="legendContent"><div id="nationalLegend" class="legendItem"><span class="swatch"></span>Nigeria · 1:110m</div><div id="stateLegend" class="legendItem"><span class="swatch state"></span>States/FCT · 2022</div><div id="lgaLegend" class="legendItem hidden"><span class="swatch lga"></span>LGAs · tap a polygon</div><div id="riverLegend" class="legendItem"><span class="swatch river"></span>Regional rivers · Natural Earth 1:10m</div><div class="legendItem"><small id="riverScopeInfo" aria-live="polite">Select a catchment to load its FAO 2026 modeled river network</small></div><div id="lakeLegend" class="legendItem"><span class="swatch lake"></span>Lakes / reservoirs · overview</div><div id="damRefLegend" class="legendItem hidden"><span class="swatch" style="background:#98623e;border-radius:100%"></span>Compiled research points · not independently verified; amber named in source, grey unnamed</div></div></details></div>
       <p>FAO AQUASTAT river reaches are modelled, not surveyed channels. Administrative boundaries are provisional; detailed streams are not a complete survey.</p>
     </div>
-  </details></div><div class="mapKey" id="mapKey" role="region" aria-label="Visible map symbol key"><div class="mapKeyHeading"><strong id="mapKeyTitle">Map key</strong><small id="mapKeyMeta" aria-live="polite">Select a catchment</small></div><div class="mapKeyItems" id="mapKeyItems"><span class="mapKeyHint">Choose a catchment to see named icons.</span></div></div><div class="mapbody" id="mapbody"><canvas id="mapCanvas" tabindex="0" aria-label="Interactive canvas map. Drag to pan, pinch to zoom on touch devices, or use plus and minus buttons. Select a catchment on the map or in the directory."></canvas><div class="lgaInfo hidden" id="lgaInfo" role="status" aria-live="polite"></div><div class="lgaInfo hidden" id="hydroInfo" role="status" aria-live="polite"></div><div class="lgaInfo hidden" id="damRefInfo" role="status" aria-live="polite"></div><div class="maptools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomReset" aria-label="Reset map">⌂</button></div><div class="mapfoot"><details class="mapHint" id="mapHint"><summary aria-label="Show map instructions">ⓘ Map guide</summary><div class="note"><strong>Exploring the map · provisional</strong> <span id="mapNote">Select a catchment on the map or in the directory. Drag to pan; pinch or scroll to zoom.</span></div></details></div><div class="tooltip" id="tooltip"></div></div></section>
+  </details></div><div class="mapKey" id="mapKey" role="region" aria-label="Visible map symbol key"><div class="mapKeyHeading"><strong id="mapKeyTitle">Map key</strong><small id="mapKeyMeta" aria-live="polite">Select a catchment</small><button id="reportList" hidden type="button">View full list</button></div><div class="mapKeyItems" id="mapKeyItems"><span class="mapKeyHint">Choose a catchment to see named icons.</span></div></div><div class="mapbody" id="mapbody"><canvas id="mapCanvas" tabindex="0" aria-label="Interactive canvas map. Drag to pan, pinch to zoom on touch devices, or use plus and minus buttons. Select a catchment on the map or in the directory."></canvas><div class="lgaInfo hidden" id="lgaInfo" role="status" aria-live="polite"></div><div class="lgaInfo hidden" id="hydroInfo" role="status" aria-live="polite"></div><div class="lgaInfo hidden" id="damRefInfo" role="status" aria-live="polite"></div><div class="maptools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomReset" aria-label="Reset map">⌂</button></div><div class="mapfoot"><details class="mapHint" id="mapHint"><summary aria-label="Show map instructions">ⓘ Map guide</summary><div class="note"><strong>Exploring the map · provisional</strong> <span id="mapNote">Select a catchment on the map or in the directory. Drag to pan; pinch or scroll to zoom.</span></div></details></div><div class="tooltip" id="tooltip"></div></div></section>
 <section class="panel detailPanel" aria-label="Catchment profile"><div class="details" id="details"><div class="spinner">Choose a catchment to see its geographic profile.</div></div></section></div><details id="guideQuickstart" class="guideQuickstart"><summary><strong>Start here · Guide to Basin Nexus NG</strong> <span>How to explore resources, risks and catchments</span></summary><ol><li><b>Choose a catchment</b> from the directory or map to see rivers, geography and source themes.</li><li><b>choose a theme in Layers</b>: Minerals, Crops, Ecology, Water or Pressures; all resource types in the chosen theme are shown.</li><li><b>Select a symbol or a resource in the profile</b> to see what was reported, its LGA and original published-plan attribution.</li><li><b>Use the Overview and Resources tabs</b> to move between a simple summary and detailed source-backed material. Each reported location is shown only at the precision supported by its source.</li></ol><p>Symbols are schematic LGA references, <strong>not exact farm, deposit or hazard coordinates</strong>. Proposed facilities are never shown as completed assets.</p><p><a href="#guide" id="quickGuideLink">Open the full optional visitor guide</a></p></details></main>
 <section class="layout hidden" id="pageGuide" aria-label="Basin Nexus NG visitor guide"><div class="other atlasGuide"><div class="eyebrow">Welcome to Basin Nexus NG</div><h2>Find what matters in a catchment</h2><p>Basin Nexus NG brings together geographic reference data and source-attributed stakeholder reports for 20 strategic catchments in Nigeria and adjoining areas. Use the map to explore <strong>where resources or pressures were reported</strong>, compare catchments, and trace findings to source documents.</p><div class="guideSteps"><article><span>01</span><h3>Choose a catchment</h3><p>Select one from the directory or directly on the map. The river network and catchment profile update for your selection.</p></article><article><span>02</span><h3>Choose one topic</h3><p>Switch between Minerals, Crops, Ecology, Water and Pressures. The map shows only that category’s reported resource symbols. Choose All for a combined view.</p></article><article><span>03</span><h3>Select a resource symbol</h3><p>Each marker identifies a named resource or pressure reported within an LGA. Symbols may be spread schematically to prevent overlap: they are <strong>not precise deposit or facility coordinates</strong>.</p></article><article><span>04</span><h3>Read the supporting evidence</h3><p>Use Overview to understand the catchment and Resources to inspect LGA-level reports. Supporting material remains in the downloadable data.</p></article></div><div class="guideEvidence"><h3>How to interpret the map</h3><p><strong>Source-reported</strong> means a statement or inventory mentions a resource, place or pressure; this does not prove its present existence, quantity or exact location. Administrative boundaries are provisional, rivers are modelled, and research dam points are not independently confirmed facilities.</p><p>Some named LGAs in the original documents fall outside the available catchment intersection and are kept in a separate review queue instead of being plotted in the wrong place.</p></div><button class="buttonlink" type="button" id="guideGo">Explore the interactive map</button></div></section><section class="layout hidden" id="pageKnowledge" aria-label="Stakeholder source-coverage index"><div class="other">
 <section id="resourceGlobalPanel" class="evidenceCatalogue" aria-label="Search stakeholder resource reports across 20 catchments"><h3>Find crops, minerals and environmental resources</h3><p>Search the original stakeholder-reported resource names across all 20 catchments. Resource locations are shown at catchment level unless a source identifies a more specific administrative area. Mentions are not measured production volumes or surveyed sites.</p><div class="resourceSearchControls"><label for="resourceGlobalSearch">Resource name <input id="resourceGlobalSearch" type="search" placeholder="e.g. rice, gold, erosion, borehole"></label><label for="resourceGlobalCategory">Category <select id="resourceGlobalCategory"><option value="all">All categories</option><option value="crop">Crops</option><option value="mineral">Minerals</option><option value="ecology">Ecology</option><option value="water">Water mentions</option><option value="pressure">Environmental pressures</option></select></label></div><p id="resourceGlobalCount" role="status" aria-live="polite">Loading source inventory…</p><div id="resourceGlobalList" class="resourceSearchGrid"></div></section>
@@ -783,11 +806,13 @@ function renderDetailedRivers(sc){
  }
  ctx.restore();return true
 }
+// Profile river counts come from the manifest. Loading geometry must not
+// replace the active source reader or clear a visitor's selection.
 async function loadDetailedFor(id){
  if(!detailedManifest?.files?.[id]){updateDetailedStatus('error');return}
  if(detailAbort){detailAbort.abort();detailAbort=null}
  const token=++detailSequence;
- if(detailCache.has(id)){const cached=detailCache.get(id);detailCache.delete(id);detailCache.set(id,cached);updateDetailedStatus('ready');mapMetrics.detailFor=id;mapMetrics.detailCount=cached.count;renderDetails();schedulePaint();return}
+ if(detailCache.has(id)){const cached=detailCache.get(id);detailCache.delete(id);detailCache.set(id,cached);updateDetailedStatus('ready');mapMetrics.detailFor=id;mapMetrics.detailCount=cached.count;schedulePaint();return}
  if(!riversOn||riverScope!=='selected')return;
  updateDetailedStatus('loading','Downloading river reaches for '+(detailedManifest.files[id].name||'selected catchment')+'…');
  const ctrl=new AbortController();detailAbort=ctrl;
@@ -813,11 +838,11 @@ async function loadDetailedFor(id){
   detailCache.set(id,entry);
   while(detailCache.size>2)detailCache.delete(detailCache.keys().next().value);
   mapMetrics.detailFor=id;mapMetrics.detailCount=entry.count;mapMetrics.detailPrepareMs=Math.round(performance.now()-begin);
-  updateDetailedStatus('ready');renderDetails();schedulePaint()
+  updateDetailedStatus('ready');schedulePaint()
  }catch(e){
   if(e.name==='AbortError'||token!==detailSequence)return;
   console.error('Detailed river network unavailable',id,e);
-  updateDetailedStatus('error');renderDetails();schedulePaint()
+  updateDetailedStatus('error');schedulePaint()
  }finally{if(detailAbort===ctrl)detailAbort=null}
 }
 function hitDetailedRiver(world){
@@ -1631,7 +1656,85 @@ function acceptSupplementaryLGAEvidence(d){
   ids.add(r.id);return true;
  })&&d.unmapped.every(r=>r.status==='REVIEW_ONLY_NOT_PLOTTED'&&!r.lga_uid);
 }
-function allOccurrenceRecords(){return [...(occurrenceData?.records||[]),...(stakeholderLGAEvidence?.records||[]),...(supplementaryLGAEvidence?.records||[])];}
+// Review records retain source offsets. Only explicit area matches become LGA symbols.
+let review=null, extraMap=[], extraTerms=[], catalogue=[], mappedRows=[], reviewError=false;
+const reviewCodes={m:'mineral',c:'crop',w:'water',p:'pressure',e:'ecology'};
+const reviewReady=fetch('data/resource_review.json').then(r=>r.json()).then(d=>{
+ if(d.schema!=='BN23'||!d.rows?.length)throw Error('Review unavailable');
+ return d;
+}).catch(()=>null);
+function installReview(d){
+ if(!d){reviewError=true;refreshProfileSnapshot();return}
+ const records=[],terms=[];
+ for(const [i,[number,doc,ref,code,names,places,note]] of d.rows.entries()){
+  const catchment_id='SCMP-C'+String(number).padStart(2,'0'),category=reviewCodes[code];
+  const loc=d.documents[doc]+' · '+(typeof ref==='number'?'¶ '+(ref+1):ref);
+  for(const [j,name] of names.entries()){
+   const row={id:'BN-S23-'+i+'-'+j,catchment_id,category,name,note,loc,doc,ref,places};
+   terms.push(row);
+   for(const place of places){
+    const area=administrative.byCatchment[catchment_id].lgas.find(x=>x.name===place);
+    if(!area||area.km2<.5)throw Error('Unmatched LGA in review');
+    records.push({...row,id:row.id+'-'+area.id,lga_id:area.id,lga_name:place,state:area.state,source_document:loc});
+   }
+  }
+ }
+ review=d;extraMap=records;extraTerms=terms;
+ updateOccurrenceStatus();if(selected){refreshOccurrenceProfile();updateOriginalStatementList()}schedulePaint();
+}
+function rebuildCoverage(){
+ mappedRows=[...(occurrenceData?.records||[]),...(stakeholderLGAEvidence?.records||[]),...(supplementaryLGAEvidence?.records||[]),...extraMap].filter(r=>!review?.excludeLga[r.id]);
+ const byType=new Map();
+ function include(r){
+  const key=r.catchment_id+resourceIdentity(r);
+  if(!byType.has(key))byType.set(key,{...r,reported_resource:canonicalResourceName(r.name||r.reported_resource),evidence:[],lga_location_hints:[]});
+  const item=byType.get(key);
+  item.evidence.push(r);
+  if(r.lga_name&&!item.lga_location_hints.includes(r.lga_name))item.lga_location_hints.push(r.lga_name);
+ }
+ for(const r of stakeholderAtlas?.resources||[])if(!review?.excludeTerm[r.id])include(r);
+ for(const r of extraTerms)if(!r.places.length)include(r);
+ mappedRows.forEach(include);
+ catalogue=[...byType.values()];
+ for(const item of catalogue){
+  item.stakeholder_source_mentions=new Set(item.evidence.flatMap(citations)).size;
+  item.search=[item.reported_resource,...item.lga_location_hints,...item.evidence.map(r=>r.note||''),item.reported_resource==='Sesame'?'beniseed':''].join(' ').toLowerCase();
+ }
+ if(stakeholderAtlas){
+  el('resourceAtlasStatus').textContent=catalogue.length+' distinct resource and pressure types counted across the 20 profiles';
+  renderResourceGlobalSearch();
+ }
+}
+function citations(r){
+ if(r.loc)return [r.loc];
+ if(r.source_document)return [r.source_document+(r.source_row?' · row '+r.source_row:'')];
+ if(!r.source_locators?.length)return ['Published SCMP plan'];
+ return r.source_locators.map(x=>typeof x==='string'?('Communiqué · '+(x.startsWith('P')?'¶ '+x.slice(1):x)):x.document+' · ¶ '+(x.paragraph+1));
+}
+function allOccurrenceRecords(){return mappedRows}
+function reportNote(r){return r.note||review?.qualifiers[r.id]||''}
+function reviewEvidence(item){
+ const lines=new Set();
+ for(const r of item.evidence){
+  const notes=[r.lga_name&&r.lga_name+' LGA',reportNote(r)].filter(Boolean).join(' · ');
+  for(const cite of citations(r))lines.add('<li>'+(notes?'<b>'+esc(notes)+'</b>':'')+'<small>'+esc(cite)+'</small></li>');
+ }
+ return '<ul class="sourceLines">'+[...lines].join('')+'</ul>';
+}
+function inspectType(key,id){
+ const item=catalogue.find(r=>r.catchment_id===selected&&resourceIdentity(r)===key);
+ if(!item)return;
+ setProfileView('resources');
+ el('mapKeyItems').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.resourceType||b.dataset.reportKey)===key)));
+ const area=el('occurrenceDetail'),group=mappedRows.filter(r=>r.catchment_id===selected&&resourceIdentity(r)===key);
+ const names=[...new Set(group.map(r=>r.lga_name))].sort();
+ const focusRow=group.find(r=>r.id===id);
+ selectedOccurrenceId=focusRow?.id||group[0]?.id||null;
+ const loc=focusRow?focusRow.lga_name+' LGA, '+focusRow.state:names.map(n=>n+' LGA').join(', ');
+ const detail=focusRow?{evidence:group.filter(r=>r.lga_id===focusRow.lga_id)}:item;
+ area.innerHTML='<div class="resourceSelected">'+resourceIconMarkup({category:item.category,name:item.reported_resource})+'<strong>'+esc(item.reported_resource)+'</strong></div><p>'+ (loc?'Reported within '+esc(loc)+'. Symbols represent areas.':'No matched LGA. This report has no site marker.')+'</p>'+reviewEvidence(detail);
+ area.scrollIntoView({block:'nearest'});schedulePaint();
+}
 async function activateSelectedLgaReports(){
  if(!selected||occurrenceManualPreference===false||!allOccurrenceRecords().some(r=>r.catchment_id===selected))return;
  try{
@@ -1645,6 +1748,7 @@ async function activateSelectedLgaReports(){
  }catch(e){console.warn('LGA representative positions unavailable',e)}
 }
 function updateOccurrenceStatus(){
+ rebuildCoverage();
  const count=allOccurrenceRecords().length;
  el('occurrenceLayerToggle').disabled=count===0;
  el('occurrenceLayerStatus').textContent=count?count+' source-attributed LGA records · representative, not exact locations':'No source-attributed LGA records loaded.';
@@ -1655,8 +1759,9 @@ function refreshProfileSnapshot(){
  const box=el('profileSnapshot');if(!box||!selected)return;
  const all=allOccurrenceRecords().filter(r=>r.catchment_id===selected);
  if(!all.length&&!occurrenceData&&!stakeholderLGAEvidence&&!supplementaryLGAEvidence){box.textContent='Loading reported-resource coverage…';return}
- const lgas=new Set(all.map(r=>r.lga_id)),names=new Set(all.map(r=>r.category+'|'+r.name));
- box.textContent=all.length+' source-attributed reports · '+lgas.size+' mapped LGAs · '+names.size+' distinct reported types';
+ const types=sourceResourcesFor(selected),lgas=new Set(all.map(r=>r.lga_id));
+ const only=types.filter(x=>!x.lga_location_hints.length).length;
+ box.textContent=types.length+' reported types · '+(types.length-only)+' linked to '+lgas.size+' LGAs · '+only+' without a mapped LGA'+(reviewError?' · Supplement unavailable':'');
 }
 function canonicalResourceName(name){
  return window.BNResourceIcons?.canonical?.(name)||(/^baryte$/i.test(String(name))?'Barite':String(name||'').trim());
@@ -1731,7 +1836,7 @@ function uniqueMappedTypes(id=selected,category=el('occurrenceCategory')?.value|
  return [...set.values()].sort((a,b)=>a.category.localeCompare(b.category)||canonicalResourceName(a.name).localeCompare(canonicalResourceName(b.name)));
 }
 function catchmentOnlySourceTypes(id=selected,category=el('occurrenceCategory')?.value||'mineral'){
- if(!stakeholderAtlas||!id)return [];
+ if(!id)return [];
  const mapped=new Set(uniqueMappedTypes(id,category).map(resourceIdentity));
  return sourceResourcesFor(id,category).filter(r=>!mapped.has(resourceIdentity(r)))
    .sort((a,b)=>a.category.localeCompare(b.category)||a.reported_resource.localeCompare(b.reported_resource));
@@ -1746,6 +1851,7 @@ function refreshResourceLegend(){
 function refreshQuickMapKey(){
  const root=el('mapKeyItems'),heading=el('mapKeyTitle'),meta=el('mapKeyMeta');
  if(!root||!heading||!meta)return;
+ el('reportList').hidden=!selected;
  const category=el('occurrenceCategory')?.value||'mineral';
  if(!selected){
   heading.textContent='Map key · Overview';
@@ -1757,8 +1863,8 @@ function refreshQuickMapKey(){
  const sourceOnly=catchmentOnlySourceTypes();
  heading.textContent='Map key · '+themeLabel(category);
  meta.textContent=unique.length+' LGA types'+(sourceOnly.length?' · '+sourceOnly.length+' catchment-only':'')+' · scroll to browse';
- const mappedHTML=unique.map(r=>'<button type="button" class="mapKeyItem mapKeyItem--outside" data-resource-type="'+esc(resourceIdentity(r))+'" data-occurrence-select="'+esc(r.id)+'" title="'+esc(canonicalResourceName(r.name))+' · LGA-reported; visibility depends on zoom">'+resourceIconMarkup(r)+esc(canonicalResourceName(r.name))+'</button>').join('');
- const sourceHTML=sourceOnly.length?'<span class="mapKeySourceInfo">Catchment only (no LGA position):</span>'+sourceOnly.map(r=>'<span class="mapKeyItem mapKeyItem--source" title="Reported at catchment level only; no mapped LGA position">'+resourceIconMarkup({name:r.reported_resource,category:r.category})+esc(r.reported_resource)+'</span>').join(''):'';
+ const mappedHTML=unique.map(r=>'<button type="button" class="mapKeyItem mapKeyItem--outside" data-resource-type="'+esc(resourceIdentity(r))+'" title="'+esc(canonicalResourceName(r.name))+' · LGA-reported; visibility depends on zoom">'+resourceIconMarkup(r)+esc(canonicalResourceName(r.name))+'</button>').join('');
+ const sourceHTML=sourceOnly.length?'<span class="mapKeySourceInfo">Without an LGA match</span>'+sourceOnly.map(r=>'<button type="button" class="mapKeyItem mapKeyItem--source" data-report-key="'+esc(resourceIdentity(r))+'" title="Read the source reference">'+resourceIconMarkup({name:r.reported_resource,category:r.category})+esc(r.reported_resource)+'</button>').join(''):'';
  root.innerHTML=mappedHTML+sourceHTML||'<span class="mapKeyHint">No mapped or catchment-wide reports in this theme.</span>';
  root.scrollLeft=0;syncMapKeyVisibility();
 }
@@ -1774,7 +1880,7 @@ function syncMapKeyVisibility(){
  }
  const sourceOnly=root.querySelectorAll('.mapKeyItem--source').length;
  const meta=el('mapKeyMeta');
- if(meta)meta.textContent=onscreen+'/'+items.length+' LGA types visible'+(sourceOnly?' · '+sourceOnly+' catchment-only':'')+' · zoom to explore';
+ if(meta)meta.textContent=items.length?onscreen+'/'+items.length+' LGA types visible'+(sourceOnly?' · '+sourceOnly+' without LGA':''):sourceOnly?sourceOnly+' reported · no matched LGA':'No indexed reports';
 }
 function resourceStyle(category){
  return ({crop:{symbol:'🌾',color:'#3e9150'},mineral:{symbol:'◆',color:'#9b7034'},ecology:{symbol:'♣',color:'#287863'},water:{symbol:'≋',color:'#277fad'},pressure:{symbol:'!',color:'#c65b3b'}})[category]||{symbol:'?',color:'#555'};
@@ -1788,14 +1894,14 @@ function renderCatchmentOnlyReports(c){
  if(!stakeholderAtlas)return '<section class="profileThemePanel" id="catchmentOnlyReports"><h3>Catchment-wide reports</h3><p>Loading original stakeholder inventory…</p></section>';
  const resources=catchmentOnlySourceTypes(c.id);
  if(!resources.length)return '';
- const rows=resources.map(r=>'<div class="catchmentOnlyRow">'+resourceIconMarkup({category:r.category,name:r.reported_resource})+'<span><strong>'+esc(r.reported_resource)+'</strong><small>'+esc(themeLabel(r.category))+' · catchment-wide report · '+r.stakeholder_source_mentions+' mention'+(r.stakeholder_source_mentions===1?'':'s')+' · original communiqué '+esc((r.source_locators||[]).join(', '))+'</small></span></div>').join('');
- return '<section class="profileThemePanel catchmentOnlyResources" id="catchmentOnlyReports"><h3>Also reported across this catchment</h3><p class="captionline">These reported types have no mapped LGA record. Their absence from the map <b>does not mean they are absent</b>. No coordinates have been invented.</p><div class="catchmentOnlyList">'+rows+'</div></section>';
+ const rows=resources.map(r=>'<button type="button" data-report-key="'+esc(resourceIdentity(r))+'" class="occurrenceRow">'+resourceIconMarkup({category:r.category,name:r.reported_resource})+'<span><b>'+esc(r.reported_resource)+'</b><small>'+esc([...new Set(r.evidence.map(reportNote).filter(Boolean))].join(' · ')||'View source')+'</small></span></button>').join('');
+ return '<section class="profileThemePanel" id="catchmentOnlyReports"><h3>Without a mapped LGA</h3><p class="captionline">These reports describe wider areas or places we could not match to the boundary. Select a name for its source.</p><div class="occurrenceRows">'+rows+'</div></section>';
 }
 function renderOccurrenceList(c){
  const groups=displayOccurrenceRows(c.id);
  if(!occurrenceData&&!stakeholderLGAEvidence&&!supplementaryLGAEvidence)return '<section class="profileThemePanel" id="profileOccurrences"><h3>Reported resources</h3><p>Loading LGA reports…</p></section>';
- const items=groups.map(g=>{const r=g[0],sub=g.length>1?g.length+' reported records':'LGA report';return '<button type="button" class="occurrenceRow" data-occurrence-select="'+esc(r.id)+'">'+resourceIconMarkup(r)+'<span><b>'+esc(canonicalResourceName(r.name))+'</b><small>'+esc(r.lga_name)+' LGA · '+sub+'</small></span></button>'}).join('');
- return '<section class="profileThemePanel" id="profileOccurrences"><div class="resourceListTitle"><h3>'+esc(themeLabel(el('occurrenceCategory')?.value||'mineral'))+' reported by LGA</h3><small>'+groups.length+' mapped entries</small></div><p class="captionline">Select a resource or map symbol to see its named LGA. Reports are not exact surveyed sites.</p><div class="occurrenceRows">'+(items||'<p>No LGA reports mapped for this theme in this catchment.</p>')+'</div><div id="occurrenceDetail" class="occurrenceDetail" aria-live="polite"></div></section>'+renderCatchmentOnlyReports(c);
+ const items=groups.map(g=>{const r=g[0],sub=g.length>1?g.length+' reported records':'LGA report';return '<button type="button" class="occurrenceRow" data-occurrence-select="'+esc(r.id)+'">'+resourceIconMarkup(r)+'<span><b>'+esc(canonicalResourceName(r.name))+'</b><small>'+esc(r.lga_name)+' LGA · '+esc(g.map(reportNote).filter(Boolean).join(' · ')||sub)+'</small></span></button>'}).join('');
+ return '<section class="profileThemePanel" id="profileOccurrences"><div id="occurrenceDetail" class="occurrenceDetail" aria-live="polite"></div><div class="resourceListTitle"><h3>'+esc(themeLabel(el('occurrenceCategory')?.value||'mineral'))+' reported by LGA</h3><small>'+groups.length+' mapped entries</small></div><p class="captionline">Choose a row for its source. Symbols represent reports at LGA level. Exact sites remain unverified.</p><div class="occurrenceRows">'+(items||'<p>No LGA reports mapped for this theme in this catchment.</p>')+'</div></section>'+renderCatchmentOnlyReports(c);
 }
 function refreshOccurrenceProfile(){
  const c=catchments.find(x=>x.id===selected),old=el('profileOccurrences');if(!c||!old)return;
@@ -1804,26 +1910,25 @@ function refreshOccurrenceProfile(){
 function showOccurrenceRecord(id){
  const r=allOccurrenceRecords().find(x=>x.id===id);if(!r)return;
  if(selected!==r.catchment_id)choose(r.catchment_id,true);
- setProfileView('resources');selectedOccurrenceId=id;
- const area=el('occurrenceDetail');if(!area)return;
- const matches=allOccurrenceRecords().filter(x=>x.catchment_id===r.catchment_id&&x.lga_id===r.lga_id&&x.category===r.category&&canonicalResourceName(x.name)===canonicalResourceName(r.name));
- const titles=[...new Set(matches.flatMap(x=>x.source_document?[x.source_document]:x.source_locators?.map(y=>y.document)||['Published SCMP plan']))];
- area.innerHTML='<div class="resourceSelected">'+resourceIconMarkup(r)+'<strong>'+esc(canonicalResourceName(r.name))+' · '+esc(r.lga_name)+' LGA</strong></div><p>Reported within '+esc(r.lga_name)+' LGA, '+esc(r.state)+'. Symbol placement is schematic and does not establish a surveyed site or resource quantity.</p><details class="resourceProvenance"><summary>Information basis ('+matches.length+' reports)</summary><p>'+titles.map(esc).join(' · ')+'</p></details>';
- el('details')?.querySelector('[data-occurrence-select="'+id+'"]')?.scrollIntoView({block:'nearest'});schedulePaint();
+ inspectType(resourceIdentity(r),id);
 }
+const areaAnchors=new Map(),testPath=document.createElement('canvas').getContext('2d');
 function occurrenceRepresentativePoint(lgaId,catchmentId){
  const entry=lgaPaths.get(lgaId),clip=catchPaths.get(catchmentId);
  if(!entry||!clip)return null;
+ const cacheKey=catchmentId+'|'+lgaId;
+ if(areaAnchors.has(cacheKey))return areaAnchors.get(cacheKey);
  const b=entry.bounds;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
  let best=null,min=Infinity;
- for(let yi=1;yi<=13;yi++)for(let xi=1;xi<=13;xi++){
-  const wx=b.x+b.w*xi/14,wy=b.y+b.h*yi/14;
+ for(const n of [14,48,128]){if(best)break;for(let yi=1;yi<n;yi++)for(let xi=1;xi<n;xi++){
+  const wx=b.x+b.w*xi/n,wy=b.y+b.h*yi/n;
   if(!ctx.isPointInPath(entry.path,wx,wy,'evenodd')||!ctx.isPointInPath(clip.path,wx,wy,'evenodd'))continue;
   const d=(wx-b.x-b.w*.5)**2+(wy-b.y-b.h*.5)**2;
   if(d<min){min=d;best={x:wx,y:wy}}
  }
- ctx.restore();return best;
+ }
+ ctx.restore();areaAnchors.set(cacheKey,best);return best;
 }
 
 /* S22.2: readable, decluttered commodity names, each attached to a real mapped LGA
@@ -1905,7 +2010,7 @@ function drawOccurrenceSymbols(){
  const groupedLGAs=new Map();
  for(const r of filteredOccurrenceRecords()){
   if(!groupedLGAs.has(r.lga_id))groupedLGAs.set(r.lga_id,new Map());
-  const key=resourceIdentity(r);if(!groupedLGAs.get(r.lga_id).has(key))groupedLGAs.get(r.lga_id).set(key,r);
+  const key=resourceIdentity(r);if(r.id===selectedOccurrenceId||!groupedLGAs.get(r.lga_id).has(key))groupedLGAs.get(r.lga_id).set(key,r);
  }
  const dim=screen(),dpr=Math.min(window.devicePixelRatio||1,1.5);
  const types=new Map(),screenCenter={x:dim.w/2,y:dim.h/2};
@@ -1923,11 +2028,13 @@ function drawOccurrenceSymbols(){
  const byKey=[...types.keys()].sort((a,b)=>a.localeCompare(b));
  const queue=[],maxRound=Math.max(0,...[...types.values()].map(x=>x.length));
  for(let round=0;round<maxRound;round++)for(const k of byKey){const record=types.get(k)[round];if(record)queue.push(record)}
+ // Prioritize the chosen symbol when a dense group cannot all fit.
+ if(selectedOccurrenceId)queue.sort((a,b)=>Number(b.r.id===selectedOccurrenceId)-Number(a.r.id===selectedOccurrenceId));
  const bounds=clip.bounds,tl=toScreen(bounds.x,bounds.y),br=toScreen(bounds.x+bounds.w,bounds.y+bounds.h);
  const xmin=Math.max(0,Math.min(tl.x,br.x)),xmax=Math.min(dim.w,Math.max(tl.x,br.x));
  const ymin=Math.max(0,Math.min(tl.y,br.y)),ymax=Math.min(dim.h,Math.max(tl.y,br.y));
  const approxArea=Math.max(0,xmax-xmin)*Math.max(0,ymax-ymin);
- const maxMarkers=Math.min(30,Math.max(6,Math.floor(approxArea/13000)));
+ const maxMarkers=Math.min(40,Math.max(8,types.size,Math.floor(approxArea/9500)));
  const placed=[],visibleTypes=new Set();
  let drawn=0,crowded=0;
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1936,14 +2043,14 @@ function drawOccurrenceSymbols(){
   const {r,base,key}=item;
   if(base.x<-48||base.y<-48||base.x>dim.w+48||base.y>dim.h+48){crowded++;continue}
   let pos=null;
-  for(let attempt=0;attempt<90;attempt++){
+  for(let attempt=0;attempt<(visibleTypes.has(key)?90:210);attempt++){
    const ring=attempt===0?0:Math.ceil(attempt/12);
-   const distance=Math.min(44,ring*9),angle=attempt*2.399963229728653;
+   const distance=Math.min(visibleTypes.has(key)?44:84,ring*8),angle=attempt*2.399963229728653;
    const x=base.x+Math.cos(angle)*distance,y=base.y+Math.sin(angle)*distance;
    if(x<18||y<18||x>dim.w-18||y>dim.h-18)continue;
    if(placed.some(p=>(p.x-x)**2+(p.y-y)**2<33*33))continue;
    const world=fromScreen(x,y);
-   if(!ctx.isPointInPath(clip.path,world.x,world.y,'evenodd'))continue;
+   if(!testPath.isPointInPath(clip.path,world.x,world.y,'evenodd'))continue;
    pos={x,y};break;
   }
   if(!pos){crowded++;continue}
@@ -1962,7 +2069,7 @@ function drawOccurrenceSymbols(){
  mapMetrics.visibleResourceTypes=[...visibleTypes];
  // Every marker center is inside the actual selected catchment display polygon.
  mapMetrics.resourceMarkerInsideCatchment=occurrenceMarkerHits.every(p=>{
-  const world=fromScreen(p.x,p.y);return ctx.isPointInPath(clip.path,world.x,world.y,'evenodd');
+  const world=fromScreen(p.x,p.y);return testPath.isPointInPath(clip.path,world.x,world.y,'evenodd');
  });
  drawReadableResourceNames(dim);
  ctx.restore();
@@ -1994,14 +2101,14 @@ function acceptStakeholderAtlas(d){
 function atlasCategoryStyle(key){return ({crop:{icon:'C',color:'#4b9450',name:'Crop'},mineral:{icon:'M',color:'#a87733',name:'Mineral'},ecology:{icon:'E',color:'#39836e',name:'Ecology'},water:{icon:'W',color:'#277fad',name:'Water'},pressure:{icon:'!',color:'#bb6248',name:'Pressure'}})[key]||{icon:'R',color:'#316c77',name:'Resources'}}
 function sourceResourcesFor(id,cat='all',query=''){
  const q=String(query||'').toLowerCase().trim();
- return (stakeholderAtlas?.resources||[]).filter(r=>(!id||r.catchment_id===id)&&(cat==='all'||r.category===cat)&&(!q||r.reported_resource.toLowerCase().includes(q)||catchments.find(c=>c.id===r.catchment_id)?.name.toLowerCase().includes(q)));
+ return catalogue.filter(r=>(!id||r.catchment_id===id)&&(cat==='all'||r.category===cat)&&(!q||r.search.includes(q)||catchments.find(c=>c.id===r.catchment_id)?.name.toLowerCase().includes(q)));
 }
 function sourceResourceRows(items,global=false){
  return items.map(r=>{
  const st=atlasCategoryStyle(r.category);
  const label=catchments.find(c=>c.id===r.catchment_id)?.name||r.catchment_id;
- const nearby=r.lga_location_hints?.length?' · LGA name mentioned: '+r.lga_location_hints.map(esc).join(', '):' · catchment-level only';
- return '<button type="button" class="stakeResourceRow" data-stake-resource="'+esc(r.id)+'"><span class="resourceCategoryDot" style="background:'+st.color+'">'+st.icon+'</span><span class="resourceRowMain"><strong>'+esc(r.reported_resource)+'</strong><small>'+(global?esc(label)+' · ':'')+esc(st.name)+' · '+r.stakeholder_source_mentions+' source mention'+(r.stakeholder_source_mentions===1?'':'s')+nearby+'</small></span></button>';
+ const nearby=r.lga_location_hints?.length?' · Matched LGAs: '+r.lga_location_hints.map(esc).join(', '):' · no matched LGA';
+ return '<button type="button" class="stakeResourceRow" data-stake-resource="'+esc(r.id)+'"><span class="resourceCategoryDot" style="background:'+st.color+'">'+st.icon+'</span><span class="resourceRowMain"><strong>'+esc(r.reported_resource)+'</strong><small>'+(global?esc(label)+' · ':'')+esc(st.name)+' · '+r.stakeholder_source_mentions+' source reference'+(r.stakeholder_source_mentions===1?'':'s')+nearby+'</small></span></button>';
  }).join('');
 }
 function renderStakeholderResourcePanel(c){
@@ -2025,13 +2132,9 @@ function renderResourceGlobalSearch(){
  el('resourceGlobalList').innerHTML=sourceResourceRows(shown,true)||'<p>No records match this search.</p>';
 }
 function openStakeholderResource(id){
- const r=stakeholderAtlas?.resources.find(x=>x.id===id);
+ const r=catalogue.find(x=>x.id===id);
  if(!r)return;
- // Profile resource listings are independent from the map layer category control.
- tab('Explore');choose(r.catchment_id,true);setProfileView('resources');
- updateResourceProfile();
- const node=el('details')?.querySelector('[data-stake-resource="'+esc(r.id)+'"]');
- node?.scrollIntoView({block:'nearest'});
+ tab('Explore');choose(r.catchment_id,true);selectResourceTheme(r.category);inspectType(resourceIdentity(r));
 }
 function drawStakeholderResourceSymbols(){
  resourceAtlasMarkerHits=[];
@@ -2042,7 +2145,7 @@ function drawStakeholderResourceSymbols(){
   if(selected&&selected!==c.id)continue;
   const overview=stakeholderAtlas.catchments.find(r=>r.id===c.id);if(!overview)continue;
   const base=xy([c.label_lon,c.label_lat]),at=toScreen(base[0],base[1]);
-  const keys=['crop','mineral','ecology','water','pressure'].filter(k=>overview.categories[k]&&(category==='all'||category===k));
+  const keys=['crop','mineral','ecology','water','pressure'].filter(k=>catalogue.some(r=>r.catchment_id===c.id&&r.category===k)&&(category==='all'||category===k));
   if(!keys.length)continue;
   const chips=selected?keys:['all'];
   chips.forEach((key,i)=>{
@@ -2069,13 +2172,18 @@ function originalSourceItems(cid){
 function renderOriginalStatementsPanel(c){
  const meta=originalStatements?.catchments.find(x=>x.id===c.id);
  const opts=Object.entries(originalSections).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
- return '<section id="originalStakeholderStatements" class="profileThemePanel"><div class="eyebrow">Original source documents</div><h3>What stakeholders actually reported</h3><p class="captionline">'+(meta?meta.total+' original statements: '+meta.communique+' from the communiqué, '+meta.vision+' from Shared Vision reports.':'Loading original stakeholder reports…')+' These contain named resources, places, challenges, livelihoods, policies and planning priorities. Locations are reported, not independently surveyed coordinates.</p><div class="sourceStatementControls"><label>Document<select id="originalDocType"><option value="all">All originals</option><option value="communique">Communiqué</option><option value="vision">Shared Vision</option></select></label><label>Theme<select id="originalTopic"><option value="all">All themes</option><option value="resources">Natural resources (both)</option>'+opts+'</select></label></div><label class="sourceStatementSearch">Search original source statements<input type="search" id="originalTextSearch" placeholder="e.g. lithium, Rijau, rice, erosion"></label><p id="originalStatementCount" class="captionline" aria-live="polite">Preparing source statements…</p><div id="originalStatementEntries" class="sourceStatementEntries"></div><button type="button" id="originalStatementMore" class="sourceStatementMore hidden">Show more statements</button><p class="captionline">Every statement identifies its original document and paragraph. A proposed intervention is not presented as a completed project. Endorsements, signatures and attendee lists are excluded.</p></section>';
+ return '<section id="originalStakeholderStatements" class="profileThemePanel"><div class="eyebrow">Original source documents</div><h3>What stakeholders actually reported</h3><p class="captionline">'+(meta?meta.total+' original statements: '+meta.communique+' from the communiqué, '+meta.vision+' from Shared Vision reports.':'Loading original stakeholder reports…')+' These contain named resources, places, challenges, livelihoods, policies and planning priorities. Locations are reported, not independently surveyed coordinates.</p><div class="sourceStatementControls"><label>Document<select id="originalDocType"><option value="all">All originals</option><option value="communique">Communiqué</option><option value="vision">Shared Vision</option></select></label><label>Theme<select id="originalTopic"><option value="all">All themes</option><option value="resources">Natural resources (both)</option>'+opts+'</select></label></div><label class="sourceStatementSearch">Search original source statements<input type="search" id="originalTextSearch" placeholder="e.g. lithium, Rijau, rice, erosion"></label><p id="originalStatementCount" class="captionline" aria-live="polite">Preparing source statements…</p><div id="supplementMatches"></div><div id="originalStatementEntries" class="sourceStatementEntries"></div><button type="button" id="originalStatementMore" class="sourceStatementMore hidden">Show more statements</button><p class="captionline">Every statement identifies its original document and paragraph. A proposed intervention is not presented as a completed project. Endorsements, signatures and attendee lists are excluded.</p></section>';
 }
 function updateOriginalStatementList(){
  if(!selected||!originalStatements||!el('originalStatementEntries'))return;
+ const term=el('originalTextSearch').value.toLowerCase().trim();
+ const extra=el('supplementMatches');
+ const supplement=(review?.rows||[]).filter(([num,d,p])=>'SCMP-C'+String(num).padStart(2,'0')===selected&&(d===37||typeof p==='string'));
+ const hits=supplement.filter(r=>[r[4],r[5],r[6]].join(' ').toLowerCase().includes(term));
+ extra.innerHTML=hits.length&&el('originalDocType').value==='all'&&['all','resources'].includes(el('originalTopic').value)?'<details '+(term?'open':'')+'><summary>Additional source entries · '+hits.length+'</summary><ul class="sourceLines">'+hits.map(r=>'<li>'+esc(r[4].join(', '))+' · '+esc(r[6])+'<small>'+esc([r[5].join(', '),review.documents[r[1]]].filter(Boolean).join(' · '))+' · '+esc(typeof r[2]==='number'?'¶ '+(r[2]+1):r[2])+'</small></li>').join('')+'</ul></details>':'';
  const rows=originalSourceItems(selected),shown=rows.slice(0,originalShown);
- el('originalStatementCount').textContent=rows.length+' matching original statements · '+shown.length+' displayed';
- el('originalStatementEntries').innerHTML=shown.map(x=>'<article class="sourceStatementItem"><b>'+esc(originalSections[x.s]||x.s)+'</b><p>'+esc(x.t)+'</p><small>'+esc(originalStatements.documents[x.d])+' · paragraph '+Number(x.p)+'</small></article>').join('')||'<p>No matches. Clear the search or change the topic.</p>';
+ el('originalStatementCount').textContent=rows.length+' matching communiqué or vision statements · '+shown.length+' displayed';
+ el('originalStatementEntries').innerHTML=shown.map(x=>'<article class="sourceStatementItem"><b>'+esc(originalSections[x.s]||x.s)+'</b><p>'+esc(x.t)+'</p><small>'+esc(originalStatements.documents[x.d])+' · ¶ '+(Number(x.p)+1)+'</small></article>').join('')||'<p>No matching communiqué or vision statements.</p>';
  const more=el('originalStatementMore');more.classList.toggle('hidden',rows.length<=originalShown);
  if(rows.length>originalShown)more.textContent='Show more original statements ('+(rows.length-originalShown)+' remaining)';
 }
@@ -2095,6 +2203,9 @@ function renderDetails(){
   el('details').innerHTML='<div class="eyebrow">Explore the region</div><h2>20 strategic catchments</h2><p class="intro">Choose a catchment from the map or directory to explore its river network and reported resources.</p><p class="captionline">Use Layers to select a resource theme and adjust boundaries, water layers and research reference overlays.</p>';
   return;
  }
+ const priorReader=el('sourceReader');
+ const keepReader=priorReader?.dataset.catchment===c.id;
+ const previousDetail=keepReader?el('occurrenceDetail'):null;
  const river=detailedManifest?.files?.[c.id],admin=administrative?.byCatchment?.[c.id];
  const stateCount=admin?.states?.length||0,lgaCount=admin?.lgas?.length||0;
  const snapshot='<p id="profileSnapshot" class="profileSummaryStat" role="status">Loading LGA report coverage…</p>';
@@ -2108,7 +2219,15 @@ function renderDetails(){
   +'<section class="profilePane" data-profile-pane="overview"><h3>At a glance</h3>'+snapshot+shortGuide
   +'<div class="profileQuickFacts"><div class="profileFact"><b>'+Math.round(c.area_km2).toLocaleString()+' km²</b><small>catchment area</small></div>'+rivers+'</div>'
   +geography+selectedNote+'</section>'
-  +'<section class="profilePane" data-profile-pane="resources"><p class="captionline">All LGA reports for the selected map theme are listed below.</p>'+renderOccurrenceList(c)+legend+'</section>';
+  +'<section class="profilePane" data-profile-pane="resources"><details id="sourceReader"><summary>Search stakeholder statements</summary>'+renderOriginalStatementsPanel(c)+'</details><p class="captionline">Use Layers to change themes. Reports include markets, projects and historical uses. Select a type in the key to see all its sources.</p>'+renderOccurrenceList(c)+legend+'</section>';
+ const reader=el('sourceReader');
+ reader.dataset.catchment=c.id;
+ if(keepReader){
+  reader.open=priorReader.open;
+  for(const name of ['originalTextSearch','originalTopic','originalDocType'])el(name).value=priorReader.querySelector('#'+name).value;
+  if(previousDetail?.childElementCount)el('occurrenceDetail')?.replaceWith(previousDetail);
+ }
+ updateOriginalStatementList();
  setProfileView(profilePaneChoice);
  refreshProfileSnapshot();refreshResourceLegend();refreshQuickMapKey();
 }
@@ -2151,7 +2270,7 @@ function choose(id,zoom){
  const previousSelection=selected;
  if(selected!==id){hideDamRefPopup();activeSourceTrace=null;mapMetrics.sourceTraceSteps=0}
  const chosen=catchments.find(c=>c.id===id);if(!chosen)return;
- if(selected!==id){profilePaneChoice='overview';
+ if(selected!==id){profilePaneChoice='overview';selectedOccurrenceId=null;originalShown=24;
   activeHydro=null;activeLGA=null;mapMetrics.selectedLGA=null;
   el('hydroInfo').classList.add('hidden');el('lgaInfo').classList.add('hidden');
  }
@@ -2688,7 +2807,7 @@ el('details').addEventListener('input',e=>{if(e.target?.id==='resourceProfileSea
 el('details').addEventListener('click',e=>{const node=e.target.closest('[data-stake-resource]');if(node)openStakeholderResource(node.dataset.stakeResource)});
 fetch('data/stakeholder_resource_atlas.json').then(r=>{if(!r.ok)throw Error('stakeholder resource data not available');return r.json()}).then(d=>{
  if(!acceptStakeholderAtlas(d))throw Error('invalid stakeholder resource catalogue');
- stakeholderAtlas=d;refreshQuickMapKey();el('resourceAtlasStatus').textContent=d.resource_records+' resource/catchment names reported across all '+d.catchment_count+' catchments · catchment-level map symbols';if(selected){renderDetails();updateOriginalStatementList()}renderResourceGlobalSearch();schedulePaint();
+ stakeholderAtlas=d;rebuildCoverage();refreshQuickMapKey();if(selected){renderDetails();updateOriginalStatementList()}renderResourceGlobalSearch();schedulePaint();
 }).catch(err=>{el('resourceAtlasStatus').textContent='All-catchment resource catalogue unavailable; existing layers remain usable';console.warn(err)});
 el('resourceNameToggle').addEventListener('click',()=>{
  const button=el('resourceNameToggle'),enabled=button.getAttribute('aria-pressed')!=='true';
@@ -2706,7 +2825,14 @@ el('occurrenceLayerToggle').addEventListener('click',async()=>{
  try{await ensureOccurrenceLgaGeometry();occurrenceManualPreference=true;occurrenceOn=true;btn.setAttribute('aria-pressed','true');btn.textContent='Hide reported LGA occurrences';el('occurrenceLayerStatus').textContent='Layer on · LGA representative markers only, not exact occurrence coordinates';schedulePaint()}catch(err){el('occurrenceLayerStatus').textContent='LGA representative map positions unavailable: '+err.message}finally{btn.disabled=false}
 });
 el('details').addEventListener('click',e=>{const b=e.target.closest('[data-occurrence-select]');if(b)showOccurrenceRecord(b.dataset.occurrenceSelect)});
-el('mapKeyItems').addEventListener('click',e=>{const b=e.target.closest('[data-occurrence-select]');if(b)showOccurrenceRecord(b.dataset.occurrenceSelect)});
+el('reportList').addEventListener('click',()=>{
+ setProfileView('resources');
+ el(uniqueMappedTypes().length?'profileOccurrences':'catchmentOnlyReports')?.scrollIntoView({block:'nearest'});
+});
+for(const root of ['mapKeyItems','details'])el(root).addEventListener('click',e=>{
+ const b=e.target.closest('[data-resource-type],[data-report-key]');
+ if(b)inspectType(b.dataset.resourceType||b.dataset.reportKey);
+});
 fetch('data/public_lga_occurrences.json').then(r=>{if(!r.ok)throw Error('source inventory unavailable');return r.json()}).then(d=>{
  if(!acceptOccurrenceCatalogue(d))throw Error('invalid source or map precision');
  occurrenceData=d;updateOccurrenceStatus();
@@ -2836,7 +2962,7 @@ canvas.addEventListener('keydown',e=>{
  else if(e.key.startsWith('Arrow')){e.preventDefault();const d=viewport.w*.065;
   setView({...viewport,x:viewport.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),y:viewport.y+(e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0)})}
 });
-window.addEventListener('bn:climate-ready',()=>{if(selected)renderDetails()});
-Promise.all([fetch('data/registry.json').then(r=>{if(!r.ok)throw new Error('registry download failed');return r.json()}),fetch('data/catchments.geojson').then(r=>{if(!r.ok)throw new Error('geometry download failed');return r.json()}),fetch('data/nigeria_boundary.geojson').then(r=>{if(!r.ok)throw new Error('national boundary download failed');return r.json()}),fetch('data/international_context.json').then(r=>{if(!r.ok)throw new Error('border context download failed');return r.json()}),fetch('data/admin_crosswalk_provisional.json').then(r=>{if(!r.ok)throw new Error('admin crosswalk download failed');return r.json()}),fetch('data/adm1_states_provisional.geojson').then(r=>{if(!r.ok)throw new Error('state boundary download failed');return r.json()}),fetch('data/rivers_overview.geojson').then(r=>{if(!r.ok)throw new Error('river layer download failed');return r.json()}),fetch('data/lakes_overview.geojson').then(r=>{if(!r.ok)throw new Error('lake layer download failed');return r.json()}),fetch('data/hydro_reference_metadata.json').then(r=>{if(!r.ok)throw new Error('hydro metadata download failed');return r.json()}),fetch('data/detailed_river_manifest.json').then(r=>{if(!r.ok)throw new Error('FAO detailed network manifest failed');return r.json()}),fetch('data/river_reach_comparison.json').then(r=>{if(!r.ok)throw Error('river comparison unavailable');return r.json()}).catch(()=>null),fetch('data/fao_downstream_summary.json').then(r=>{if(!r.ok)throw Error('source topology summary unavailable');return r.json()}).catch(()=>null),fetch('data/fao_endpoint_gap_summary.json').then(r=>{if(!r.ok)throw Error('model geometry QA unavailable');return r.json()}).catch(()=>null),fetch('data/fao_three_original_gap_resolution.json').then(r=>{if(!r.ok)throw Error('original publisher comparison unavailable');return r.json()}).catch(()=>null),fetch('data/fao_89_catchment_source_boundary_audit.json').then(r=>{if(!r.ok)throw Error('89 source associations not available');return r.json()}).catch(()=>null),fetch('data/fao_study_area_overlap_outlet_readiness.json').then(r=>{if(!r.ok)throw Error('outlet-readiness model source unavailable');return r.json()}).catch(()=>null),fetch('data/stakeholder_coverage_index.json').then(r=>{if(!r.ok)throw Error('source coverage metadata failed');return r.json()}),fetch('data/source_content_publication_model.json').then(r=>{if(!r.ok)throw Error('content model unavailable');return r.json()}).catch(()=>null),fetch('data/public_evidence_catalogue.json').then(r=>{if(!r.ok)throw Error('public evidence catalogue failed');return r.json()}).catch(()=>null),fetch('data/wa_dams_2026_source_quality.json').then(r=>{if(!r.ok)throw Error('dam-source completeness data failed');return r.json()}).catch(()=>null),fetch('data/wa_dam_compiled_reference_preview.json').then(r=>{if(!r.ok)throw Error('compiled source points unavailable');return r.json()}).catch(()=>null)]).then(([registry,collection,country,context,admin,states,rivers,lakes,hydroMeta,detailMeta,reachData,sourceTopology,sourceGeometry,uncutThree,source89,sourceOutlet,knowledge,sourceModel,evidence,damSource,damPreview])=>{if(registry.length!==20||collection.features.length!==20||country.features.length!==1||context.total_catchments!==20||admin.totalCatchments!==20||states.features.length!==37)throw new Error('Unexpected geometry counts');catchments=registry;geo=collection.features;national=country;countryContext=context;administrative=admin;admStates=states;detailedManifest=detailMeta;riverComparison=acceptRiverComparison(reachData)?reachData:null;renderRiverComparison();faoTopologySummary=acceptFaoTopologySummary(sourceTopology)?sourceTopology:null;renderFaoTopology();faoGeometrySummary=acceptFaoGeometrySummary(sourceGeometry)?sourceGeometry:null;renderFaoGeometryQA();faoUncutThree=acceptFaoThreeUncutReview(uncutThree)?uncutThree:null;renderFaoThreeUncutReview();el('fao89Catchment').innerHTML='<option value="all">All 20 catchments</option>'+catchments.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');fao89Audit=acceptFao89Audit(source89)?source89:null;renderFao89Audit();el('faoOutletCatchment').innerHTML='<option value="all">All catchments</option>'+catchments.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');faoOutletPreflight=acceptFaoOutletPreflight(sourceOutlet)?sourceOutlet:null;renderFaoOutletPreflight();if(detailMeta.status!=='PROVISIONAL_DETAILED_RIVER_NETWORK'||Object.keys(detailMeta.files).length!==20)throw Error('Unverified FAO river manifest');if(knowledge.publication_status!=='PUBLIC_METADATA_ONLY'||knowledge.source_documents_reviewed!==20||knowledge.catchments.length!==20||knowledge.source_contents_published!==false)throw Error('Invalid knowledge index');knowledgeIndex=knowledge;sourceContentModel=(sourceModel&&sourceModel.schema_version==='BN_SOURCE_CONTENT_PUBLIC_V1'&&sourceModel.publication_status==='PUBLIC_METADATA_ONLY'&&sourceModel.catchments?.length===20&&sourceModel.individual_public_claims_approved===0&&sourceModel.catchments.every(x=>x.public_approved_claims===0&&x.review_release_status==='HOLD'))?sourceModel:null;damQuality=acceptPublicDamSourceQuality(damSource)?damSource:null;compiledDamData=acceptCompiledDamPoints(damPreview)?damPreview:null;el('compiledDamToggle').disabled=!compiledDamData;el('compiledDamQuickToggle').disabled=!compiledDamData;el('compiledDamStatus').textContent=compiledDamData?'Compiled research references ready (186); hidden by default, 0 confirmed dams. Three disputed labels withheld.':'Compiled source-point layer unavailable or invalid; zero confirmed dams. All references withheld.';publicEvidence=acceptPublicEvidence(evidence)?evidence:null;evidenceLoadState=publicEvidence?'ready':'unavailable';initKnowledgeStates();cacheBasePaths();cacheHydro(rivers,lakes,hydroMeta);const shared=restoreSharedCatchment();if(shared)choose(shared,true);else showOverview();renderKnowledge()}).catch(e=>{el('catchmentList').innerHTML='<div class="empty">Map data could not be loaded. Open this site through GitHub Pages or a local web server.</div>';el('details').innerHTML='<div class="aside">The map is temporarily unavailable. Please refresh after deployment finishes.</div>';console.error('Basin Nexus NG data error',e)});
+
+Promise.all([fetch('data/registry.json').then(r=>{if(!r.ok)throw new Error('registry download failed');return r.json()}),fetch('data/catchments.geojson').then(r=>{if(!r.ok)throw new Error('geometry download failed');return r.json()}),fetch('data/nigeria_boundary.geojson').then(r=>{if(!r.ok)throw new Error('national boundary download failed');return r.json()}),fetch('data/international_context.json').then(r=>{if(!r.ok)throw new Error('border context download failed');return r.json()}),fetch('data/admin_crosswalk_provisional.json').then(r=>{if(!r.ok)throw new Error('admin crosswalk download failed');return r.json()}),fetch('data/adm1_states_provisional.geojson').then(r=>{if(!r.ok)throw new Error('state boundary download failed');return r.json()}),fetch('data/rivers_overview.geojson').then(r=>{if(!r.ok)throw new Error('river layer download failed');return r.json()}),fetch('data/lakes_overview.geojson').then(r=>{if(!r.ok)throw new Error('lake layer download failed');return r.json()}),fetch('data/hydro_reference_metadata.json').then(r=>{if(!r.ok)throw new Error('hydro metadata download failed');return r.json()}),fetch('data/detailed_river_manifest.json').then(r=>{if(!r.ok)throw new Error('FAO detailed network manifest failed');return r.json()}),fetch('data/river_reach_comparison.json').then(r=>{if(!r.ok)throw Error('river comparison unavailable');return r.json()}).catch(()=>null),fetch('data/fao_downstream_summary.json').then(r=>{if(!r.ok)throw Error('source topology summary unavailable');return r.json()}).catch(()=>null),fetch('data/fao_endpoint_gap_summary.json').then(r=>{if(!r.ok)throw Error('model geometry QA unavailable');return r.json()}).catch(()=>null),fetch('data/fao_three_original_gap_resolution.json').then(r=>{if(!r.ok)throw Error('original publisher comparison unavailable');return r.json()}).catch(()=>null),fetch('data/fao_89_catchment_source_boundary_audit.json').then(r=>{if(!r.ok)throw Error('89 source associations not available');return r.json()}).catch(()=>null),fetch('data/fao_study_area_overlap_outlet_readiness.json').then(r=>{if(!r.ok)throw Error('outlet-readiness model source unavailable');return r.json()}).catch(()=>null),fetch('data/stakeholder_coverage_index.json').then(r=>{if(!r.ok)throw Error('source coverage metadata failed');return r.json()}),fetch('data/source_content_publication_model.json').then(r=>{if(!r.ok)throw Error('content model unavailable');return r.json()}).catch(()=>null),fetch('data/public_evidence_catalogue.json').then(r=>{if(!r.ok)throw Error('public evidence catalogue failed');return r.json()}).catch(()=>null),fetch('data/wa_dams_2026_source_quality.json').then(r=>{if(!r.ok)throw Error('dam-source completeness data failed');return r.json()}).catch(()=>null),fetch('data/wa_dam_compiled_reference_preview.json').then(r=>{if(!r.ok)throw Error('compiled source points unavailable');return r.json()}).catch(()=>null)]).then(([registry,collection,country,context,admin,states,rivers,lakes,hydroMeta,detailMeta,reachData,sourceTopology,sourceGeometry,uncutThree,source89,sourceOutlet,knowledge,sourceModel,evidence,damSource,damPreview])=>{if(registry.length!==20||collection.features.length!==20||country.features.length!==1||context.total_catchments!==20||admin.totalCatchments!==20||states.features.length!==37)throw new Error('Unexpected geometry counts');catchments=registry;geo=collection.features;national=country;countryContext=context;administrative=admin;reviewReady.then(installReview).catch(e=>{console.warn(e);reviewError=true;refreshProfileSnapshot()});admStates=states;detailedManifest=detailMeta;riverComparison=acceptRiverComparison(reachData)?reachData:null;renderRiverComparison();faoTopologySummary=acceptFaoTopologySummary(sourceTopology)?sourceTopology:null;renderFaoTopology();faoGeometrySummary=acceptFaoGeometrySummary(sourceGeometry)?sourceGeometry:null;renderFaoGeometryQA();faoUncutThree=acceptFaoThreeUncutReview(uncutThree)?uncutThree:null;renderFaoThreeUncutReview();el('fao89Catchment').innerHTML='<option value="all">All 20 catchments</option>'+catchments.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');fao89Audit=acceptFao89Audit(source89)?source89:null;renderFao89Audit();el('faoOutletCatchment').innerHTML='<option value="all">All catchments</option>'+catchments.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');faoOutletPreflight=acceptFaoOutletPreflight(sourceOutlet)?sourceOutlet:null;renderFaoOutletPreflight();if(detailMeta.status!=='PROVISIONAL_DETAILED_RIVER_NETWORK'||Object.keys(detailMeta.files).length!==20)throw Error('Unverified FAO river manifest');if(knowledge.publication_status!=='PUBLIC_METADATA_ONLY'||knowledge.source_documents_reviewed!==20||knowledge.catchments.length!==20||knowledge.source_contents_published!==false)throw Error('Invalid knowledge index');knowledgeIndex=knowledge;sourceContentModel=(sourceModel&&sourceModel.schema_version==='BN_SOURCE_CONTENT_PUBLIC_V1'&&sourceModel.publication_status==='PUBLIC_METADATA_ONLY'&&sourceModel.catchments?.length===20&&sourceModel.individual_public_claims_approved===0&&sourceModel.catchments.every(x=>x.public_approved_claims===0&&x.review_release_status==='HOLD'))?sourceModel:null;damQuality=acceptPublicDamSourceQuality(damSource)?damSource:null;compiledDamData=acceptCompiledDamPoints(damPreview)?damPreview:null;el('compiledDamToggle').disabled=!compiledDamData;el('compiledDamQuickToggle').disabled=!compiledDamData;el('compiledDamStatus').textContent=compiledDamData?'Compiled research references ready (186); hidden by default, 0 confirmed dams. Three disputed labels withheld.':'Compiled source-point layer unavailable or invalid; zero confirmed dams. All references withheld.';publicEvidence=acceptPublicEvidence(evidence)?evidence:null;evidenceLoadState=publicEvidence?'ready':'unavailable';initKnowledgeStates();cacheBasePaths();cacheHydro(rivers,lakes,hydroMeta);const shared=restoreSharedCatchment();if(shared)choose(shared,true);else showOverview();renderKnowledge()}).catch(e=>{el('catchmentList').innerHTML='<div class="empty">Map data could not be loaded. Open this site through GitHub Pages or a local web server.</div>';el('details').innerHTML='<div class="aside">The map is temporarily unavailable. Please refresh after deployment finishes.</div>';console.error('Basin Nexus NG data error',e)});
 })();
 </script></body></html>
