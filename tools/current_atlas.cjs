@@ -26,6 +26,43 @@ const { chromium } = require("playwright"),
     await p.goto(url);
     await p.waitForSelector(".row", { timeout: 30000 });
     assert.equal(await p.locator(".row").count(), 20);
+    const perf = await p.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      let redraws = 0,
+        original = window.draw;
+      window.draw = () => {
+        redraws++;
+        original();
+      };
+      const centers = cards.map((t) =>
+        xy([1e5 * t.label_lon, 1e5 * t.label_lat]),
+      );
+      const started = performance.now(),
+        ids = [];
+      for (const [x, y] of centers) {
+        inspect(x, y, false);
+        ids.push(hover);
+      }
+      inspect(0, 0, false);
+      const time = performance.now() - started;
+      await new Promise(requestAnimationFrame);
+      window.draw = original;
+      return { redraws, ids, time, end: hover };
+    });
+    console.log("Regional pointer test", perf);
+    assert.equal(perf.redraws, 0);
+    assert.equal(perf.end, -1);
+    assert.deepEqual(
+      perf.ids,
+      Array.from({ length: 20 }, (_, i) => i),
+    );
+    await p.click('[data-modal="sources"]');
+    assert.match(await p.innerText("article"), /SRTM/);
+    assert.doesNotMatch(
+      await p.innerText("article"),
+      /thematic maps|pixel|communiqu/i,
+    );
+    await p.click("#close");
     await p.fill("#search", "Shiroro");
     await p.click('[data-id="14"]');
     await p.click("#bar [data-cat=c]");
@@ -33,12 +70,16 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText("#panel"), /Shiroro/);
     await p.waitForFunction(() => hits.length > 0);
     let [x, y] = await p.evaluate(() => hits[0]);
-    await p.locator("canvas").click({ position: { x, y } });
+    await p.locator("canvas[tabindex]").click({ position: { x, y } });
     assert.match(await p.innerText("article"), /Maize/);
+    assert.doesNotMatch(
+      await p.innerText("article"),
+      /communiqu|\.docx|\.jpg|paragraph index|source index/i,
+    );
     await p.click("#close");
     await p.reload();
     await p.waitForSelector(".chips .on", { timeout: 30000 });
-    assert.equal(await p.innerText(".chips .on"), "Maize ●");
+    assert.equal(await p.innerText(".chips .on"), "Maize");
     await p.click(".brand");
     let checks = 0;
     for (let i = 0; i < 20; i++) {
@@ -58,6 +99,21 @@ const { chromium } = require("playwright"),
             hits.length,
             active(card()).some((t) => t[2]),
             document.documentElement.scrollWidth <= innerWidth,
+            active(card()).filter((t) => t[2]).length,
+            hits.every(
+              ([x, y, id, v, size], i) =>
+                size >= 16 &&
+                badges[cat + v] &&
+                hits
+                  .slice(i + 1)
+                  .every(
+                    ([u, w, , , sz]) =>
+                      Math.max(Math.abs(x - u), Math.abs(y - w)) >=
+                      (size + sz) / 2 - 0.01,
+                  ),
+            ),
+            document.querySelectorAll("#panel .state li").length,
+            Object.keys(U[idx]).length,
           ];
         });
         assert.equal(result[0], i);
@@ -65,6 +121,9 @@ const { chromium } = require("playwright"),
         assert(result[2] > 0 && result[6]);
         if (k !== "a") assert(result[3]);
         if (result[5]) assert(result[4]);
+        assert.equal(result[4], result[7]);
+        assert(result[8]);
+        if (k === "a") assert.equal(result[9], result[10]);
         checks++;
       }
       await p.click(".brand");

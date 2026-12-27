@@ -707,3 +707,81 @@ button svg {
 .clim span {
   padding: 3px 6px;
 }
+
+.hover-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.badge {
+  border-radius: 6px;
+  flex: none;
+  margin-right: 6px;
+  box-shadow: 0 0 0 1px #ffffff70;
+}
+.topics button {
+  padding: 5px 8px 5px 5px;
+  display: inline-flex;
+  align-items: center;
+}
+.topics button:first-child {
+  padding: 8px 12px;
+}
+.state {
+  margin: 10px 0 14px;
+}
+.state h4 {
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--mint);
+  color: var(--accent);
+  padding: 8px 10px;
+  margin: 0 0 6px;
+  border-radius: 7px;
+  gap: 5px;
+}
+.state h4 small {
+  padding: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.state ul,
+.findings {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.state li {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.findings li {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  padding: 8px 10px;
+  gap: 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.findings .chosen {
+  background: var(--mint);
+  border-radius: 8px;
+}
+.findings .badge {
+  width: 29px;
+  height: 29px;
+}
+summary .badge {
+  vertical-align: middle;
+}
+#key .dot {
+  border-radius: 3px;
+  background: #ffcb5f80;
+}
+@media (min-width: 871px) {
+  body:not(.full) #focus {
+    display: none;
+  }
+}
