@@ -150,12 +150,16 @@ jobs:
         run: python -m unittest discover -s tools -p 'test_stage3d_k_provenance_triage.py' -v
       - name: Guard signed-source classification and numeric reconciliation
         run: python -m unittest discover -s tools -p 'test_stage3b_source_integrity.py' -v
+      - name: Validate current atlas data and test regional and individual views
+        run: |
+          python tools/verify_current_atlas.py
+          node tools/current_atlas.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload public site only
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./site
+          path: ./web
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
